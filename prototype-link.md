@@ -6,7 +6,7 @@
 
 | Option | Cơ chế (1 dòng) | Người dựng | Link | Đã kiểm tra mở công khai |
 |---|---|---|---|---|
-| **A** | Dán tin nhắn → AI tách thành gợi ý cạnh từng ô → người dùng duyệt từng ô | Hoàng Minh Diệp | … | ☐ |
+| **A** | Dán tin nhắn → AI tách thành gợi ý cạnh từng ô → người dùng duyệt từng ô | Hoàng Minh Diệp | [prototype/a.html](prototype/a.html) · public: https://hnha02.github.io/K5-Track1-Day19-TronTron/prototype/a.html *(cần bật GitHub Pages)* | ☐ |
 | **B** | Nói/gõ một câu → AI soạn trọn lệnh nháp, hỏi lại khi trùng tên → người dùng sửa và xác nhận | Phùng Thị Nhài | … | ☐ |
 | **C** | Ví tự phát hiện tin nhắn đòi tiền → soạn sẵn lệnh, gửi đề xuất → người dùng duyệt | Trần Thị Hà Anh | … | ☐ |
 
