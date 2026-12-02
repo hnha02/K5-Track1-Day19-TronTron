@@ -1,0 +1,417 @@
+<!doctype html>
+<html lang="vi">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>TronTron · Phương án A</title>
+<link rel="stylesheet" href="shared/style.css">
+<script src="shared/fixture.js"></script>
+<script src="shared/common.js"></script>
+<style>
+  /* Chỉ phần tương tác then chốt của Option A (30%). Màu/phông lấy từ shared/style.css. */
+  textarea { resize: vertical; min-height: 76px; }
+  .tools { display: flex; gap: 8px; flex-wrap: wrap; align-items: center; }
+  .grow { flex: 1; }
+  .preview { background: var(--bg); border: 1px dashed #c9d2dc; border-radius: 12px; padding: 10px; font-size: 13.5px; line-height: 1.5; }
+  .preview mark { background: var(--brand-soft); color: inherit; border-radius: 4px; padding: 0 2px; box-shadow: inset 0 -2px 0 var(--brand-2); }
+  .preview mark.amb { background: var(--warn-bg); box-shadow: inset 0 -2px 0 var(--warn-line); }
+  .preview mark.on { background: #bfead9; }
+  .sugg { font-size: 13px; border-radius: 12px; padding: 8px 10px; background: var(--brand-soft); display: flex; flex-wrap: wrap; gap: 6px; align-items: center; }
+  .sugg:empty { display: none; }
+  .sugg.warn { background: var(--warn-bg); border: 1px solid var(--warn-line); color: #6b4a0f; }
+  .sugg.warn::before { content: none; }
+  .sugg.done { background: transparent; padding: 0 2px; color: var(--ink-2); font-size: 12px; }
+  .sugg .full { flex-basis: 100%; color: var(--ink-2); font-size: 12px; }
+  .holder { border-radius: 12px; padding: 10px; background: var(--bg); font-size: 13px; display: flex; flex-direction: column; gap: 6px; }
+  .holder:empty { display: none; }
+  .holder b { font-size: 15px; }
+  .holder.bad { background: #fdeceb; color: #c0362c; }
+  .match { border-radius: 10px; padding: 8px 10px; font-size: 13px; }
+  .match.ok { background: var(--brand-soft); color: var(--brand); }
+  .match.bad { background: var(--warn-bg); color: #6b4a0f; border: 1px solid var(--warn-line); }
+  .spin { display: inline-block; width: 14px; height: 14px; border: 2px solid var(--brand-soft); border-top-color: var(--brand); border-radius: 50%; animation: r .8s linear infinite; vertical-align: -2px; }
+  @keyframes r { to { transform: rotate(360deg); } }
+  .money-wrap { position: relative; }
+  .money-wrap input { padding-right: 28px; }
+  .money-wrap span { position: absolute; right: 12px; top: 50%; transform: translateY(-50%); color: var(--ink-2); }
+  .card h3 { margin: 0 0 8px; font-size: 15px; }
+  .card .field + .field, .card .field + .sugg, .card .sugg + .field, .card .sugg + .holder, .card .field + .holder { margin-top: 10px; }
+</style>
+</head>
+<body>
+<div class="stage">
+  <div class="phone">
+    <div class="statusbar"><span>19:45</span><span class="icons">▂▄▆ 5G ▮</span></div>
+    <div class="progress" id="prog"></div>
+
+    <!-- Màn tin nhắn (bối cảnh chung) để tester quay lại sao chép -->
+    <div class="screen" id="s-chat" hidden style="flex:1;min-height:0;flex-direction:column"></div>
+
+    <div class="bar" id="walletBar"><button type="button" id="toChat" aria-label="Quay lại tin nhắn">‹</button><div class="logo">💸</div><div>Ví TronPay<small>Chuyển tiền</small></div></div>
+
+    <!-- MÀN HÌNH 2: CRITICAL INTERACTION — tự điền, AI tách khi được gọi -->
+    <div class="content screen" id="s-form">
+      <div class="card">
+        <h3>Dán thông tin từ tin nhắn <span class="muted">(không bắt buộc)</span></h3>
+        <textarea id="pasteBox" rows="3" placeholder="Dán đoạn tin nhắn có số tài khoản, ngân hàng, số tiền…"></textarea>
+        <div class="tools" style="margin-top:8px">
+          <button type="button" class="sbtn" id="btnPaste">Dán</button>
+          <button type="button" class="sbtn" id="btnClear">Xoá đoạn dán</button>
+          <span class="grow"></span>
+          <button type="button" class="sbtn ai" id="btnExtract">✦ Tách thông tin</button>
+        </div>
+        <div class="hint" style="margin-top:10px"><span>ℹ️</span><span>AI chỉ đọc đoạn bạn dán để tách số tài khoản, ngân hàng, số tiền. AI <b>không</b> tự chọn người nhận, <b>không</b> đọc danh bạ và <b>không</b> tự điền vào ô. Bạn bấm “Dùng” để nhận từng gợi ý.</span></div>
+        <div id="extracting" class="tools" hidden style="margin-top:8px"><span class="spin"></span><span>Đang tách thông tin…</span><span class="grow"></span><button type="button" class="sbtn" id="btnStop">Dừng</button></div>
+        <div id="preview" class="preview" hidden style="margin-top:8px"></div>
+        <div class="err" id="pasteErr" style="margin-top:6px"></div>
+      </div>
+
+      <div class="card">
+        <div style="display:flex;justify-content:space-between;align-items:center"><h3 style="margin:0">Người nhận</h3><button type="button" class="link" id="btnSaved">Chọn từ danh sách đã lưu</button></div>
+        <label class="field" style="margin-top:10px"><span class="muted">Ngân hàng</span><select id="fBank"><option value="">Chọn ngân hàng</option></select></label>
+        <div class="sugg" data-for="bank"></div>
+        <label class="field"><span class="muted">Số tài khoản</span><input id="fNumber" inputmode="numeric" autocomplete="off" placeholder="Nhập số tài khoản"></label>
+        <div class="sugg" data-for="number"></div>
+        <div class="holder" id="holder"></div>
+      </div>
+
+      <div class="card">
+        <label class="field"><span class="muted">Số tiền</span><div class="money-wrap"><input id="fAmount" inputmode="numeric" autocomplete="off" placeholder="0"><span>đ</span></div></label>
+        <div class="sugg" data-for="amount"></div>
+        <label class="field"><span class="muted">Nội dung</span><input id="fNote" maxlength="60" autocomplete="off" placeholder="VD: tiền cơm"></label>
+        <div class="sugg" data-for="note"></div>
+      </div>
+
+      <div class="err" id="formErr"></div>
+      <button type="button" class="btn" id="btnNext">Tiếp tục</button>
+    </div>
+
+    <!-- MÀN HÌNH 3: xác nhận, PIN, kết quả (chung) -->
+    <div class="content screen" id="s-confirm" hidden></div>
+
+    <div class="scrim" id="savedSheet" hidden>
+      <div class="sheet" role="dialog" aria-label="Người nhận đã lưu">
+        <div style="display:flex;justify-content:space-between;align-items:center"><h3>Người nhận đã lưu</h3><button type="button" class="link" id="closeSaved">Đóng</button></div>
+        <div id="savedList" style="display:flex;flex-direction:column;gap:8px"></div>
+      </div>
+    </div>
+  </div>
+
+  <!-- Prototype Annotation — bấm phím D để hiện -->
+  <div class="fac-note">
+    <h3>THÔNG TIN KIỂM THỬ: OPTION A</h3>
+    <b>Kỳ vọng hành vi của tester:</b>
+    <ul>
+      <li>Quay lại tin nhắn, sao chép, dán vào ô rồi bấm “Tách thông tin”; hoặc tự gõ STK.</li>
+      <li>Bấm “Dùng” cho từng gợi ý, chọn đúng 85.000đ khi AI báo có 2 số tiền.</li>
+      <li>Thấy tên chủ TK NGUYEN DUC MINH khớp với đoạn dán, rồi Tiếp tục và nhập PIN.</li>
+    </ul>
+    <b>Điểm nóng cần quan sát:</b>
+    <ul>
+      <li>Có dùng ô dán không, hay tự gõ tay ngay?</li>
+      <li>Có chọn nhầm Lê Văn Minh trong danh sách đã lưu không?</li>
+      <li>Có trỏ/chạm vào gợi ý để xem đoạn được tô không? Có than nhiều bước không?</li>
+    </ul>
+    <b>Không giải thích:</b>
+    <ul><li>Nút “Tách thông tin”, “Dùng”, ✕, phần chữ được tô, badge “Chưa từng chuyển”.</li></ul>
+    <b>Nhật ký thao tác:</b><pre id="tt-log">Chưa có thao tác.</pre>
+  </div>
+</div>
+
+<script>
+// Option A · Tự điền, AI tách khi được gọi (mức tự trị THẤP). Thiết kế gốc: Hoàng Minh Diệp.
+// AI chỉ trích xuất từ đoạn người dùng dán → gợi ý cạnh từng ô. Không suy luận người nhận, không tự điền.
+
+// ---- "AI" tách thông tin (giả lập bằng quy tắc, chạy được với bất kỳ đoạn dán nào) ----
+function extractInfo(text, banks) {
+  const r = { bank: null, number: null, holder: null, amounts: [], note: null, spans: [] };
+  if (!text) return r;
+
+  // Ngân hàng: tên đầy đủ hoặc viết tắt phổ biến, lấy cái xuất hiện sớm nhất.
+  const aliases = banks.map((b) => [b, b]).concat([["TCB", "Techcombank"], ["VCB", "Vietcombank"], ["MBBank", "MB"], ["Vietin", "VietinBank"]]);
+  let best = null;
+  for (const [alias, bank] of aliases) {
+    const re = new RegExp("(^|[^\\p{L}\\d])(" + alias + ")(?![\\p{L}\\d])", "iu");
+    const m = re.exec(text);
+    if (m) {
+      const start = m.index + m[1].length;
+      if (!best || start < best.start) best = { bank, start, end: start + m[2].length };
+    }
+  }
+  if (best) { r.bank = best.bank; r.spans.push({ k: "bank", start: best.start, end: best.end }); }
+
+  // Số tài khoản: chuỗi 8–19 chữ số (cho phép dấu cách/chấm ở giữa).
+  const numRe = /\d[\d .]{6,24}\d/g;
+  let nm;
+  while ((nm = numRe.exec(text))) {
+    const d = nm[0].replace(/\D/g, "");
+    if (d.length >= 8 && d.length <= 19) {
+      r.number = d;
+      r.spans.push({ k: "number", start: nm.index, end: nm.index + nm[0].length });
+      break;
+    }
+  }
+
+  // Tên chủ TK viết hoa sau dấu gạch/hai chấm (chỉ dùng làm minh chứng đối chiếu).
+  const hm = /[–\-:]\s*([A-Z]{2,}(?:\s+[A-Z]{2,}){1,4})/.exec(text);
+  if (hm) {
+    const start = hm.index + hm[0].indexOf(hm[1]);
+    r.holder = hm[1];
+    r.spans.push({ k: "holder", start, end: start + hm[1].length });
+  }
+
+  // Số tiền: số + đơn vị (k, nghìn, tr, đ…). Bỏ qua phần nằm trong số tài khoản.
+  const amtRe = /(\d{1,3}(?:[.,]\d{3})+|\d+)\s*(k|nghìn|nghin|ngàn|tr|triệu|trieu|vnđ|vnd|đ)(?![\p{L}\d])/giu;
+  const numSpan = r.spans.find((s) => s.k === "number");
+  let am;
+  while ((am = amtRe.exec(text))) {
+    const s = am.index, e = s + am[0].length;
+    if (numSpan && s < numSpan.end && e > numSpan.start) continue;
+    const unit = am[2].toLowerCase();
+    const base = parseInt(am[1].replace(/[.,]/g, ""), 10);
+    const mult = ["k", "nghìn", "nghin", "ngàn"].includes(unit) ? 1000 : ["tr", "triệu", "trieu"].includes(unit) ? 1000000 : 1;
+    const value = base * mult;
+    if (!r.amounts.some((a) => a.value === value)) {
+      const i = r.amounts.length;
+      r.amounts.push({ value, raw: am[0] });
+      r.spans.push({ k: "amount" + i, start: s, end: e });
+    }
+  }
+
+  // Nội dung: cụm “tiền + khoản” nếu có.
+  const nt = /tiền\s+(cơm|ăn|nước|cà phê|cafe|xe|nhà|điện|trà sữa|sinh nhật)(\s+(?:trưa|tối|sáng|chiều))?/iu.exec(text);
+  if (nt) {
+    r.note = ("Tiền " + nt[1] + (nt[2] || "")).replace(/\s+/g, " ");
+    r.spans.push({ k: "note", start: nt.index, end: nt.index + nt[0].length });
+  }
+
+  r.spans.sort((a, b) => a.start - b.start);
+  return r;
+}
+
+(function () {
+  const $ = (s) => document.querySelector(s);
+  const S = { ext: null, dismissed: {}, timer: null };
+  const LABEL = { bank: "tên ngân hàng", number: "số tài khoản", amount: "số tiền", note: "nội dung" };
+  const FIELD = { bank: "#fBank", number: "#fNumber", amount: "#fAmount", note: "#fNote" };
+  const money = TT.fmt, fmtNum = (n) => (Math.round(n) || 0).toLocaleString("vi-VN"), parseMoney = (s) => parseInt(TT.digits(s) || "0", 10);
+  const mask = (num) => "****" + TT.digits(num).slice(-4);
+
+  TT.renderProgress($("#prog"), "A");
+  FX.banks.forEach((b) => $("#fBank").insertAdjacentHTML("beforeend", `<option>${TT.esc(b)}</option>`));
+
+  // --- chuyển màn ---
+  const screens = ["s-chat", "s-form", "s-confirm"];
+  function show(id) {
+    screens.forEach((s) => ($("#" + s).hidden = s !== id));
+    $("#s-chat").style.display = id === "s-chat" ? "flex" : "none";
+    $("#walletBar").hidden = id === "s-chat";
+  }
+  function goChat() {
+    $("#s-chat").innerHTML = TT.chatHTML('<button type="button" class="btn" id="backWallet">Mở ví để trả tiền</button>');
+    $("#backWallet").onclick = () => { TT.log("Từ tin nhắn quay lại ví"); show("s-form"); };
+    show("s-chat");
+  }
+  $("#toChat").onclick = () => { TT.log("Mở lại tin nhắn từ ví"); goChat(); };
+  show("s-form");
+
+  // --- giá trị ô ---
+  const getVal = (k) => $(FIELD[k]).value;
+  const norm = (k, v) => (k === "number" ? TT.digits(v) : k === "amount" ? String(parseMoney(v)) : String(v || "").trim().toLowerCase());
+  const showV = (k, v) => (k === "number" ? TT.group4(v) : k === "amount" ? money(v) : v);
+  function setVal(k, v) {
+    $(FIELD[k]).value = k === "number" ? TT.group4(v) : k === "amount" ? fmtNum(v) : v;
+    refresh();
+  }
+
+  // --- vùng xem trước có highlight minh chứng ---
+  function renderPreview() {
+    const box = $("#preview");
+    if (!S.ext) { box.hidden = true; box.innerHTML = ""; return; }
+    const text = $("#pasteBox").value;
+    let html = "", pos = 0;
+    S.ext.spans.forEach((sp) => {
+      if (sp.start < pos) return;
+      const amb = sp.k.startsWith("amount") && S.ext.amounts.length > 1;
+      html += TT.esc(text.slice(pos, sp.start)) + `<mark data-k="${sp.k}"${amb ? ' class="amb"' : ""}>${TT.esc(text.slice(sp.start, sp.end))}</mark>`;
+      pos = sp.end;
+    });
+    html += TT.esc(text.slice(pos));
+    box.innerHTML = `<span class="muted">AI đã đọc những phần được tô trong đoạn bạn dán:</span><br>${html}`;
+    box.hidden = false;
+  }
+
+  // --- gợi ý cạnh từng ô ---
+  function renderSugg() {
+    document.querySelectorAll(".sugg").forEach((box) => {
+      const k = box.dataset.for;
+      box.className = "sugg";
+      box.innerHTML = "";
+      if (!S.ext) return;
+      const e = S.ext;
+
+      if (k === "amount" && e.amounts.length > 1) {
+        const cur = parseMoney(getVal("amount"));
+        box.classList.add("warn");
+        box.innerHTML =
+          `<span class="full" style="color:inherit">⚠ Có ${e.amounts.length} số tiền trong đoạn dán (${e.amounts.map((a) => money(a.value)).join(", ")}). AI không chắc số nào là phần của bạn. Hãy chọn:</span>` +
+          e.amounts.map((a, i) => `<button type="button" class="sbtn${cur === a.value ? " sel" : ""}" data-use="amount" data-i="${i}" data-hl="amount${i}">${money(a.value)}</button>`).join("") +
+          `<span class="grow"></span><span class="muted" style="font-size:12px">hoặc tự nhập vào ô</span>`;
+        return;
+      }
+
+      const sv = k === "amount" ? (e.amounts[0] ? e.amounts[0].value : null) : e[k];
+      if (sv == null) {
+        if (k === "note") return;
+        box.classList.add("warn");
+        box.textContent = `⚠ Không tìm thấy ${LABEL[k]} trong đoạn dán. Hãy tự ${k === "bank" ? "chọn" : "nhập"}.`;
+        return;
+      }
+      if (S.dismissed[k]) {
+        box.classList.add("done");
+        box.innerHTML = `Đã bỏ qua gợi ý ${LABEL[k]}. <button type="button" class="link" data-undismiss="${k}">Hiện lại</button>`;
+        return;
+      }
+      const cur = getVal(k);
+      if (norm(k, cur) === norm(k, sv)) {
+        box.classList.add("done");
+        box.textContent = "✓ Khớp với gợi ý từ đoạn dán";
+        return;
+      }
+      const hl = k === "amount" ? "amount0" : k;
+      box.innerHTML =
+        `<span class="ai-chip">✦ Gợi ý</span><b data-hl="${hl}">${TT.esc(showV(k, sv))}</b><span class="grow"></span>` +
+        `<button type="button" class="sbtn ai" data-use="${k}" data-hl="${hl}">Dùng</button>` +
+        `<button type="button" class="sbtn" data-dismiss="${k}" aria-label="Bỏ qua gợi ý">✕</button>` +
+        (norm(k, cur) && norm(k, cur) !== "0" ? `<span class="full">Ô đang có giá trị bạn tự nhập. Gợi ý không ghi đè, chỉ thay khi bạn bấm “Dùng”.</span>` : "");
+    });
+  }
+
+  // --- tên chủ tài khoản (ngân hàng trả về, không phải AI) ---
+  function renderHolder() {
+    const box = $("#holder");
+    const bank = getVal("bank"), num = TT.digits(getVal("number"));
+    box.className = "holder";
+    if (!bank || num.length < 8) { box.innerHTML = ""; return; }
+    const p = TT.findByAcct(num, bank);
+    if (!p) {
+      box.classList.add("bad");
+      box.textContent = `Không tìm thấy tài khoản ${TT.group4(num)} tại ${bank}. Kiểm tra lại ngân hàng và số tài khoản.`;
+      return;
+    }
+    let html = `<span class="muted">Tên chủ tài khoản (ngân hàng trả về)</span><b>${TT.esc(p.holder)}</b><span>${TT.personBadge(p)}</span>`;
+    if (S.ext && S.ext.holder) {
+      html += p.holder === S.ext.holder
+        ? `<span class="match ok">✓ Khớp với tên trong đoạn dán (${TT.esc(S.ext.holder)})</span>`
+        : `<span class="match bad">⚠ Khác tên trong đoạn dán (${TT.esc(S.ext.holder)}). Bạn có chắc đây là người cần trả?</span>`;
+    }
+    box.innerHTML = html;
+  }
+
+  function refresh() { renderHolder(); renderSugg(); $("#formErr").textContent = ""; }
+
+  // --- highlight minh chứng khi trỏ/chạm vào gợi ý ---
+  function hl(key, on) { document.querySelectorAll(`#preview mark[data-k="${key}"]`).forEach((m) => m.classList.toggle("on", on)); }
+  ["mouseover", "focusin"].forEach((ev) => $("#s-form").addEventListener(ev, (e) => { const t = e.target.closest("[data-hl]"); if (t) hl(t.dataset.hl, true); }));
+  ["mouseout", "focusout"].forEach((ev) => $("#s-form").addEventListener(ev, (e) => { const t = e.target.closest("[data-hl]"); if (t) hl(t.dataset.hl, false); }));
+
+  // --- bấm Dùng / Bỏ qua / Hiện lại ---
+  $("#s-form").addEventListener("click", (e) => {
+    const use = e.target.closest("[data-use]");
+    const dis = e.target.closest("[data-dismiss]");
+    const und = e.target.closest("[data-undismiss]");
+    if (use) {
+      const k = use.dataset.use;
+      const v = k === "amount" ? S.ext.amounts[+(use.dataset.i || 0)].value : S.ext[k];
+      TT.log(`Dùng gợi ý ${LABEL[k]}: ${showV(k, v)}`);
+      setVal(k, v);
+    } else if (dis) {
+      S.dismissed[dis.dataset.dismiss] = true;
+      TT.log(`Bỏ qua gợi ý ${LABEL[dis.dataset.dismiss]}`);
+      renderSugg();
+    } else if (und) {
+      delete S.dismissed[und.dataset.undismiss];
+      renderSugg();
+    }
+  });
+
+  // --- ô nhập tay ---
+  $("#fNumber").addEventListener("input", (e) => { e.target.value = TT.group4(e.target.value); refresh(); });
+  $("#fAmount").addEventListener("input", (e) => { const n = parseMoney(e.target.value); e.target.value = n ? fmtNum(n) : ""; refresh(); });
+  $("#fBank").addEventListener("change", refresh);
+  $("#fNote").addEventListener("input", renderSugg);
+  Object.entries(FIELD).forEach(([k, sel]) => $(sel).addEventListener("change", () => TT.log(`Tự nhập/sửa ${LABEL[k]}: ${$(sel).value || "(trống)"}`)));
+
+  // --- dán / tách / dừng / xoá ---
+  $("#btnPaste").onclick = () => {
+    const c = TT.clip();
+    if (!c) { $("#pasteErr").textContent = "Chưa có gì để dán. Bấm ‹ để quay lại tin nhắn và bấm “Sao chép tin nhắn”."; TT.log("Bấm Dán khi chưa sao chép"); return; }
+    $("#pasteBox").value = c;
+    $("#pasteErr").textContent = "";
+    TT.log("Dán tin nhắn vào ô");
+    clearExtraction();
+  };
+  $("#pasteBox").addEventListener("input", () => { $("#pasteErr").textContent = ""; if (S.ext) clearExtraction(); });
+
+  function clearExtraction() { S.ext = null; S.dismissed = {}; renderPreview(); refresh(); }
+
+  $("#btnExtract").onclick = () => {
+    const text = $("#pasteBox").value.trim();
+    if (!text) { $("#pasteErr").textContent = "Hãy dán đoạn tin nhắn trước khi tách."; return; }
+    TT.log("Bấm “Tách thông tin”");
+    $("#extracting").hidden = false;
+    $("#btnExtract").disabled = true;
+    S.timer = setTimeout(() => {
+      $("#extracting").hidden = true;
+      $("#btnExtract").disabled = false;
+      S.ext = extractInfo($("#pasteBox").value, FX.banks);
+      S.dismissed = {};
+      renderPreview();
+      refresh();
+    }, 900);
+  };
+  $("#btnStop").onclick = () => {
+    clearTimeout(S.timer);
+    $("#extracting").hidden = true;
+    $("#btnExtract").disabled = false;
+    TT.log("Bấm “Dừng” khi AI đang tách");
+    TT.toast("Đã dừng. Bạn có thể tự điền.");
+  };
+  $("#btnClear").onclick = () => { $("#pasteBox").value = ""; TT.log("Xoá đoạn dán"); clearExtraction(); };
+
+  // --- danh sách người nhận đã lưu (bẫy trùng tên Minh) ---
+  $("#savedList").innerHTML = FX.saved.map((id) => {
+    const p = FX.people[id];
+    return `<button type="button" class="list-item" data-id="${id}"><div class="avatar">${TT.initials(p.holder)}</div>
+      <div><b>${TT.esc(p.display)}</b><div class="muted">${TT.esc(p.bank)} · ${mask(p.acct)}</div><div class="muted">Lần gần nhất: ${TT.esc(p.last)}</div></div></button>`;
+  }).join("");
+  $("#btnSaved").onclick = () => { $("#savedSheet").hidden = false; TT.log("Mở danh sách người nhận đã lưu"); };
+  $("#closeSaved").onclick = () => ($("#savedSheet").hidden = true);
+  $("#savedSheet").addEventListener("click", (e) => {
+    if (e.target.id === "savedSheet") { $("#savedSheet").hidden = true; return; }
+    const it = e.target.closest(".list-item");
+    if (!it) return;
+    const p = FX.people[it.dataset.id];
+    $("#fBank").value = p.bank;
+    $("#fNumber").value = TT.group4(p.acct);
+    $("#savedSheet").hidden = true;
+    TT.log(`Chọn người đã lưu: ${p.display} (${p.bank} ${mask(p.acct)})`);
+    refresh();
+  });
+
+  // --- tiếp tục → xác nhận chung ---
+  $("#btnNext").onclick = () => {
+    const bank = getVal("bank"), num = TT.digits(getVal("number")), amount = parseMoney(getVal("amount"));
+    const person = bank && TT.findByAcct(num, bank);
+    const err = !bank ? "Chọn ngân hàng." : num.length < 8 ? "Nhập số tài khoản." : !person ? "Không tìm thấy tài khoản. Kiểm tra lại ngân hàng và số tài khoản."
+      : !amount ? "Nhập số tiền." : amount > FX.balance ? "Số dư không đủ." : "";
+    if (err) { $("#formErr").textContent = err; TT.log("Bấm Tiếp tục → lỗi: " + err); return; }
+    const draft = { person, amount, note: getVal("note").trim() || "Chuyển tiền" };
+    TT.log(`Tiếp tục → xác nhận: ${person.holder}, ${money(amount)}`);
+    TT.renderConfirm($("#s-confirm"), draft, { option: "A", onBack: () => show("s-form") });
+    show("s-confirm");
+  };
+})();
+</script>
+</body>
+</html>

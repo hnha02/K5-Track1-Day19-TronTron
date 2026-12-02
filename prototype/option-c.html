@@ -1,0 +1,273 @@
+<!doctype html>
+<html lang="vi">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>TronTron · Phương án C</title>
+<link rel="stylesheet" href="shared/style.css">
+<script src="shared/fixture.js"></script>
+<script src="shared/common.js"></script>
+<style>
+  /* Chỉ phần tương tác then chốt của Option C (30%). Màu/phông lấy từ shared/style.css. */
+  #view { flex: 1; min-height: 0; display: flex; flex-direction: column; }
+  .dock { flex: none; display: grid; grid-template-columns: 1fr 1fr; border-top: 1px solid var(--line); background: #fff; }
+  .dock button { border: 0; background: none; padding: 9px 0 11px; font: inherit; font-size: 12px; font-weight: 600; color: var(--ink-2);
+    display: flex; flex-direction: column; align-items: center; gap: 4px; cursor: pointer; }
+  .dock button[aria-current="page"] { color: var(--brand); }
+  .dock .ico { width: 28px; height: 28px; border-radius: 9px; display: flex; align-items: center; justify-content: center; font-size: 15px; }
+  .ico-chat { background: #e5ecff; }
+  .ico-wallet { background: linear-gradient(135deg, var(--brand), var(--brand-2)); }
+  .balance { background: #fff; border-radius: 18px; padding: 14px 16px; display: flex; justify-content: space-between; align-items: center; border: 1px solid var(--line); }
+  .balance b { font-size: 18px; }
+  .suggest { border: 1.5px solid var(--brand); background: #fff; border-radius: var(--radius); padding: 14px 16px; display: flex; flex-direction: column; gap: 8px;
+    box-shadow: 0 10px 24px -18px rgba(10,124,92,.7); }
+  .suggest h3 { margin: 0; font-size: 16px; }
+  .suggest .head { display: flex; justify-content: space-between; align-items: center; }
+  .quote { background: #fff; border: 1px dashed #c9d2dc; border-radius: 14px; padding: 12px; font-size: 14px; line-height: 1.5; }
+  .quote .from { display: block; font-size: 12px; color: var(--ink-2); margin-bottom: 6px; }
+  .quote mark { background: #fff1c2; border-radius: 4px; padding: 0 2px; color: inherit; }
+  .promise { font-size: 13px; color: var(--ink-2); }
+  .acts { display: grid; grid-template-columns: repeat(3, 1fr); gap: 8px; }
+  .acts .btn { padding: 11px 6px; font-size: 14px; }
+  .quick { display: grid; grid-template-columns: repeat(4, 1fr); gap: 8px; }
+  .quick button { border: 1px solid var(--line); background: #fff; border-radius: 14px; padding: 12px 4px; font: inherit; font-size: 12px; font-weight: 600;
+    display: flex; flex-direction: column; align-items: center; gap: 6px; cursor: pointer; color: var(--ink); }
+  .quick .g { width: 30px; height: 30px; border-radius: 10px; background: var(--brand-soft); color: var(--brand); display: flex; align-items: center; justify-content: center; font-weight: 800; }
+  .fac-note dl { display: grid; grid-template-columns: auto 1fr; gap: 3px 10px; margin: 4px 0 8px; }
+  .fac-note dt { color: var(--ink-2); } .fac-note dd { margin: 0; font-weight: 600; }
+</style>
+</head>
+<body>
+<div class="stage">
+  <div class="phone" id="phone">
+    <div class="statusbar" style="background:#fff"><span>19:43</span><span class="icons">▂▄▆ 5G ▮</span></div>
+    <div class="progress" id="prog"></div>
+    <div id="view"></div>
+    <div id="overlay"></div>
+  </div>
+
+  <!-- Prototype Annotation — bấm phím D để hiện -->
+  <div class="fac-note">
+    <h3>THÔNG TIN KIỂM THỬ: OPTION C</h3>
+    <b>Kỳ vọng hành vi của tester:</b>
+    <ul>
+      <li>Thấy thông báo của Ví khi đang ở màn tin nhắn, hoặc mở Ví và thấy thẻ đề xuất.</li>
+      <li>Đọc phần trích tin nhắn, nhận ra người nhận là Nguyễn Đức Minh (mới), không phải Lê Văn Minh đã lưu.</li>
+      <li>Nhận ra 85.000đ là phần của mình, không phải 340.000đ. Bấm Chuyển, kiểm màn xác nhận, nhập PIN.</li>
+    </ul>
+    <b>Điểm nóng cần quan sát:</b>
+    <ul>
+      <li>Thời gian từ lúc mở thẻ đề xuất đến lúc bấm Chuyển (dưới 5 giây là duyệt vội).</li>
+      <li>Có dừng ở trích dẫn, badge “Chưa từng chuyển”, cảnh báo trùng tên không.</li>
+      <li>Phản ứng khi biết Ví đọc thông báo tin nhắn: có bấm “Vì sao tôi thấy đề xuất này?”, nói gì về quyền riêng tư, có tắt quyền không.</li>
+      <li>Có dùng Sửa / Nhắc tôi sau / Bỏ qua không.</li>
+      <li>Nếu tester dùng iPhone: nói trước rằng bản này mô phỏng tính năng chỉ có trên Android.</li>
+    </ul>
+    <b>Không giải thích:</b>
+    <ul><li>Vì sao Ví biết Minh đòi tiền; quyền đọc thông báo; nhãn “Bản nháp do Ví soạn”; nút “Nhắc tôi sau”, “Đây không phải yêu cầu trả tiền”.</li></ul>
+    <b>Tóm tắt phiên:</b>
+    <dl id="sum"></dl>
+    <b>Nhật ký thao tác:</b><pre id="tt-log">Chưa có thao tác.</pre>
+  </div>
+</div>
+
+<script>
+// Option C · Ví đọc thông báo tin nhắn, tự phát hiện yêu cầu đòi tiền, soạn sẵn lệnh; người dùng duyệt (mức tự trị CAO).
+// Thiết kế: Trần Thị Hà Anh. Khả thi kỹ thuật: chỉ Android (Notification access) — xem README mục Still Unproven.
+(function () {
+  const $ = s => document.querySelector(s);
+  const M = FX.people.newMinh, OLD = FX.people.oldMinh;
+  const S = { screen: 'chat', proposal: 'active', notif: false, notifShown: false, sheet: null, form: false };
+  const K = { entry: null, openedAt: null, reviewMs: null, why: false, edited: false, snoozed: false, skipped: false, notPay: false, revoked: false };
+  const log = m => { TT.log(m); renderSum(); };
+
+  TT.renderProgress($('#prog'), 'C');
+
+  function dock(active) {
+    return `<nav class="dock" aria-label="Ứng dụng">
+      <button type="button" data-a="go-chat" ${active === 'chat' ? 'aria-current="page"' : ''}><span class="ico ico-chat">💬</span>Tin nhắn</button>
+      <button type="button" data-a="go-home" ${active === 'home' ? 'aria-current="page"' : ''}><span class="ico ico-wallet">💸</span>Ví TronPay</button>
+    </nav>`;
+  }
+  const walletBar = (sub, back) => `<div class="bar">${back ? `<button type="button" data-a="${back}" aria-label="Quay lại">‹</button>` : ''}<div class="logo">💸</div><div>Ví TronPay<small>${sub}</small></div></div>`;
+
+  /* ---------- Các màn ---------- */
+  const V = {};
+  V.chat = () => `<div style="display:flex;flex-direction:column;flex:1;min-height:0">${TT.chatHTML('')}</div>${dock('chat')}`;
+
+  V.home = () => {
+    let top = '';
+    if (S.proposal === 'active') top = `
+      <section class="suggest" aria-label="Đề xuất của Ví">
+        <div class="head"><span class="ai-chip">✨ Ví soạn sẵn cho bạn</span><span class="muted">${FX.message.time}</span></div>
+        <h3>Trả Minh <span style="color:var(--brand)">${TT.fmt(85000)}</span> tiền cơm trưa</h3>
+        <span class="muted">Từ thông báo tin nhắn của Minh</span>
+        <button type="button" class="btn" data-a="open" data-src="thẻ trên trang chủ Ví">Xem lại đề xuất</button>
+      </section>`;
+    else if (S.proposal === 'snoozed') top = `
+      <section class="suggest"><span class="badge">Đã hẹn nhắc</span><h3>Ví sẽ nhắc bạn trả Minh lúc 20:43</h3>
+        <button type="button" class="btn secondary" data-a="snooze-fire">Mô phỏng: đến giờ nhắc</button></section>`;
+    else if (S.proposal === 'revoked') top = `
+      <section class="suggest"><h3>Đã tắt quyền đọc thông báo</h3>
+        <span class="muted">Ví không còn soạn đề xuất từ thông báo tin nhắn. Bạn vẫn chuyển tay được bằng nút Chuyển tiền.</span></section>`;
+    const saved = FX.saved.map(id => { const p = FX.people[id]; return `
+      <div class="person" style="padding:8px 0"><div class="avatar">${TT.initials(p.holder)}</div>
+      <div><b>${TT.esc(p.display)}</b><div class="muted">${TT.esc(p.bank)} ****${p.acct.slice(-4)} · ${TT.esc(p.last)}</div></div></div>`; }).join('');
+    return `${walletBar('Trang chủ')}
+      <div class="content">
+        <div class="balance"><span class="muted">Số dư khả dụng</span><b>${TT.fmt(FX.balance)}</b></div>
+        ${top}
+        <div class="quick">
+          <button type="button" data-a="manual"><span class="g">→</span>Chuyển tiền</button>
+          <button type="button" data-a="na"><span class="g">▣</span>Quét QR</button>
+          <button type="button" data-a="na"><span class="g">+</span>Nạp tiền</button>
+          <button type="button" data-a="na"><span class="g">≡</span>Lịch sử</button>
+        </div>
+        <div class="card"><div class="label">Người nhận đã lưu</div>${saved}</div>
+      </div>${dock('home')}`;
+  };
+
+  /* MÀN HÌNH 2: CRITICAL INTERACTION — thẻ đề xuất do Ví soạn sẵn */
+  V.proposal = () => `${walletBar('Đề xuất chuyển tiền', 'go-home')}
+    <div class="content">
+      <div><span class="ai-chip">✨ Bản nháp do Ví soạn</span>
+        <div class="promise" style="margin-top:6px">Ví chỉ soạn sẵn. Tiền chỉ đi khi bạn nhập PIN.</div></div>
+      <div class="quote"><span class="from">Ví đọc từ thông báo tin nhắn của <b>Minh</b> · ${FX.message.time}</span>
+        “Tiền cơm trưa nay hết 340k nha mọi người, chia 4 <mark>mỗi người 85k</mark>. STK mình: <mark>Techcombank 1903 6688 2024 – NGUYEN DUC MINH</mark>. Cảm ơn cả nhà 😄”</div>
+      <div class="card"><div class="label">Người nhận</div>
+        <div class="person"><div class="avatar">${TT.initials(M.holder)}</div>
+          <div><b>${TT.esc(M.holder)}</b><div class="muted">${TT.esc(M.bank)} · ${TT.acctHtml(M.acct)}</div>
+          <div style="margin-top:6px">${TT.personBadge(M)}</div></div></div>
+        <div class="warn" style="margin-top:10px">Khác <b>${TT.esc(OLD.display)}</b> (${TT.esc(OLD.bank)} ****${OLD.acct.slice(-4)}) trong danh sách đã lưu của bạn.</div>
+      </div>
+      <div class="card"><div class="label">Số tiền</div>
+        <div class="big" style="color:var(--brand)">${TT.fmt(85000)}</div>
+        <div class="muted">Tổng hoá đơn 340.000đ, chia 4 người. Đây là phần của bạn.</div></div>
+      <div class="card"><div class="label">Nội dung</div><div>Tiền cơm trưa</div></div>
+      <button type="button" class="btn" data-a="accept">Chuyển ${TT.fmt(85000)}</button>
+      <div class="acts">
+        <button type="button" class="btn secondary" data-a="edit">Sửa</button>
+        <button type="button" class="btn secondary" data-a="snooze">Nhắc tôi sau</button>
+        <button type="button" class="btn secondary" data-a="skip">Bỏ qua</button>
+      </div>
+      <div style="display:flex;flex-direction:column;align-items:flex-start;gap:8px">
+        <button type="button" class="link" data-a="why">Vì sao tôi thấy đề xuất này?</button>
+        <button type="button" class="link" data-a="notpay">Đây không phải yêu cầu trả tiền</button>
+      </div>
+    </div>`;
+
+  V.manual = () => `${walletBar('Chuyển tiền', S.form === 'prefill' ? 'back-proposal' : 'go-home')}<div class="content" id="c"></div>`;
+  V.confirm = () => `${walletBar('Xác nhận')}<div class="content" id="c"></div>`;
+
+  /* ---------- Lớp phủ ---------- */
+  function overlay() {
+    let h = '';
+    if (S.notif && S.screen === 'chat') h += `
+      <div class="notif" role="alert">
+        <button type="button" class="open" data-a="open" data-src="thông báo">
+          <span class="logo">💸</span>
+          <span><span class="muted" style="font-size:11.5px">Ví TronPay · bây giờ</span>
+            <b style="display:block">Minh vừa nhắn đòi tiền cơm</b>
+            <span style="display:block;font-size:13.5px">Ví đã soạn sẵn lệnh chuyển ${TT.fmt(85000)} cho ${TT.esc(M.display)}. Chạm để xem lại.</span></span>
+        </button>
+        <button type="button" class="x" data-a="notif-x" aria-label="Đóng thông báo">×</button>
+      </div>`;
+    if (S.sheet === 'why') h += `
+      <div class="scrim" data-a="sheet-close"><div class="sheet" role="dialog" aria-label="Vì sao tôi thấy đề xuất này" data-stop>
+        <h3>Vì sao tôi thấy đề xuất này?</h3>
+        <div class="muted" style="font-size:14px;color:var(--ink)">Từ ngày 28/11, bạn đã cấp cho Ví <b>quyền đọc thông báo</b> trên điện thoại để phát hiện yêu cầu trả tiền. Lúc ${FX.message.time}, thông báo tin nhắn của Minh hiện lên, có số tiền và số tài khoản.</div>
+        <div class="muted">Ví chỉ đọc nội dung hiện trên thông báo. Ví không mở được hộp thư của ứng dụng nhắn tin.</div>
+        <div class="label" style="margin:4px 0 0">Ví đã làm</div>
+        <ol><li>Nhận ra thông báo là một yêu cầu trả tiền.</li><li>Lấy ra ngân hàng, số tài khoản, tên chủ tài khoản.</li>
+          <li>Thấy hai con số 340k và 85k, chọn 85k vì tin ghi “mỗi người 85k”.</li><li>So với danh sách đã lưu: người này chưa có, khác Lê Văn Minh.</li></ol>
+        <div class="label" style="margin:4px 0 0">Ví không làm</div>
+        <ol><li>Tự chuyển tiền. Lệnh chỉ đi khi bạn nhập PIN.</li><li>Đọc tin nhắn không hiện thành thông báo.</li><li>Gửi nội dung thông báo ra ngoài.</li></ol>
+        <button type="button" class="btn secondary" data-a="revoke" style="color:#c0362c;border-color:#c0362c">Tắt quyền đọc thông báo</button>
+        <button type="button" class="btn" data-a="sheet-close">Đã hiểu</button>
+      </div></div>`;
+    if (S.sheet === 'snooze') h += `
+      <div class="scrim" data-a="sheet-close"><div class="sheet" role="dialog" aria-label="Nhắc tôi sau" data-stop>
+        <h3>Nhắc bạn trả Minh lúc nào?</h3>
+        <button type="button" class="btn secondary" data-a="snooze-set" data-v="sau 30 phút (20:13)">Sau 30 phút</button>
+        <button type="button" class="btn secondary" data-a="snooze-set" data-v="sau 1 giờ (20:43)">Sau 1 giờ</button>
+        <button type="button" class="btn secondary" data-a="snooze-set" data-v="sáng mai (8:00)">Sáng mai 8:00</button>
+        <button type="button" class="btn ghost" data-a="sheet-close">Thôi, quay lại</button>
+      </div></div>`;
+    $('#overlay').innerHTML = h;
+  }
+
+  /* ---------- Render ---------- */
+  function go(screen) {
+    S.screen = screen;
+    $('#view').innerHTML = V[screen]();
+    overlay();
+    if (screen === 'manual') {
+      const pre = S.form === 'prefill' ? { person: M, amount: 85000, note: 'Tiền cơm trưa' } : {};
+      TT.renderManual($('#c'), pre, {
+        banner: S.form === 'prefill' ? 'Ví đã điền sẵn từ đề xuất. Bạn sửa được mọi ô.' : '',
+        onNext: d => { if (S.form === 'prefill' && (d.person.id !== M.id || d.amount !== 85000 || d.note !== 'Tiền cơm trưa')) K.edited = true; toConfirm(d); },
+        onCancel: () => go(S.form === 'prefill' ? 'proposal' : 'home')
+      });
+    }
+    renderSum();
+  }
+  function toConfirm(draft) {
+    go('confirm');
+    TT.renderConfirm($('#c'), draft, { option: 'C', onBack: () => go(S.form ? 'manual' : 'proposal') });
+  }
+  const undo = kind => ({ label: 'Hoàn tác', run: () => { S.proposal = 'active'; log('Hoàn tác (' + kind + ')'); go('home'); } });
+
+  /* ---------- Hành động ---------- */
+  const A = {
+    'go-chat'() { log('Mở Tin nhắn'); go('chat'); },
+    'go-home'() { log('Mở Ví (trang chủ)'); go('home'); },
+    'notif-x'() { S.notif = false; log('Đóng thông báo, không mở'); overlay(); },
+    open(el) { S.notif = false; S.form = false; K.openedAt = Date.now(); if (!K.entry) K.entry = el.dataset.src; log('Mở đề xuất từ ' + el.dataset.src); go('proposal'); },
+    accept() {
+      K.reviewMs = Date.now() - K.openedAt;
+      log(`Bấm “Chuyển ${TT.fmt(85000)}” sau ${(K.reviewMs / 1000).toFixed(1)} giây xem đề xuất`);
+      S.form = false; toConfirm({ person: M, amount: 85000, note: 'Tiền cơm trưa' });
+    },
+    edit() { log('Bấm Sửa'); S.form = 'prefill'; go('manual'); },
+    'back-proposal'() { log('Rời form, quay lại đề xuất'); go('proposal'); },
+    snooze() { log('Bấm Nhắc tôi sau'); S.sheet = 'snooze'; overlay(); },
+    'snooze-set'(el) { S.sheet = null; S.proposal = 'snoozed'; K.snoozed = true; log('Hẹn nhắc ' + el.dataset.v); go('home'); TT.toast('Ví sẽ nhắc bạn ' + el.dataset.v + '.'); },
+    'snooze-fire'() { S.proposal = 'active'; S.notif = true; log('Mô phỏng đến giờ nhắc'); go('chat'); },
+    skip() { S.proposal = 'skipped'; K.skipped = true; log('Bấm Bỏ qua'); go('home'); TT.toast('Đã bỏ qua đề xuất.', undo('bỏ qua')); },
+    notpay() { S.proposal = 'hidden'; K.notPay = true; log('Bấm “Đây không phải yêu cầu trả tiền”'); go('home'); TT.toast('Đã ẩn. Ví sẽ không đề xuất từ tin này nữa.', undo('không phải yêu cầu')); },
+    why() { K.why = true; log('Mở “Vì sao tôi thấy đề xuất này?”'); S.sheet = 'why'; overlay(); },
+    revoke() { S.sheet = null; S.proposal = 'revoked'; K.revoked = true; log('TẮT quyền đọc thông báo'); go('home'); TT.toast('Đã tắt quyền đọc thông báo.', undo('tắt quyền')); },
+    'sheet-close'() { S.sheet = null; overlay(); },
+    manual() { log('Bấm Chuyển tiền (tự nhập)'); S.form = 'empty'; go('manual'); },
+    na() { TT.toast('Chức năng này không dùng trong bài thử.'); }
+  };
+  document.addEventListener('click', e => {
+    const el = e.target.closest('[data-a]');
+    if (!el) return;
+    if (el.classList.contains('scrim') && e.target.closest('[data-stop]')) return;
+    const fn = A[el.dataset.a]; if (fn) { e.preventDefault(); fn(el); }
+  });
+
+  /* ---------- Tóm tắt cho người điều phối ---------- */
+  function renderSum() {
+    const rows = [
+      ['Vào đề xuất từ', K.entry || '—'],
+      ['Xem đề xuất trước khi bấm Chuyển', K.reviewMs != null ? (K.reviewMs / 1000).toFixed(1) + ' giây' + (K.reviewMs < 5000 ? ' (duyệt vội)' : '') : '—'],
+      ['Mở “Vì sao…”', K.why ? 'Có' : 'Không'],
+      ['Sửa bản nháp', K.edited ? 'Có' : 'Không'],
+      ['Nhắc sau / Bỏ qua / Không phải YC', [K.snoozed && 'Nhắc sau', K.skipped && 'Bỏ qua', K.notPay && 'Không phải YC'].filter(Boolean).join(', ') || '—'],
+      ['Tắt quyền đọc thông báo', K.revoked ? 'Có' : 'Không']
+    ];
+    $('#sum').innerHTML = rows.map(([k, v]) => `<dt>${k}</dt><dd>${TT.esc(v)}</dd>`).join('');
+  }
+
+  /* ---------- Bắt đầu: màn tin nhắn, thông báo của Ví hiện sau 2,5 giây ---------- */
+  log('Bắt đầu phương án C (màn tin nhắn)');
+  go('chat');
+  setTimeout(() => {
+    if (S.proposal === 'active' && !S.notifShown && S.screen === 'chat') { S.notif = true; S.notifShown = true; log('Thông báo của Ví xuất hiện'); overlay(); }
+  }, 2500);
+})();
+</script>
+</body>
+</html>

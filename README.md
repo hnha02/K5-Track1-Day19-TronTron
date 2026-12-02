@@ -60,9 +60,9 @@ Chi tiết cơ chế và Human–AI Decision Table: [three-option-design-sheet.m
 
 | | Cơ chế hoạt động (ngắn gọn) | Mức tự trị Người – AI | Link prototype |
 |---|---|---|---|
-| **Option A** | Người dùng dán tin nhắn, bấm “Tách thông tin”; AI chỉ tách STK/ngân hàng/số tiền thành gợi ý cạnh từng ô, người dùng duyệt từng ô | Thấp · User-led / In-line copilot | … |
-| **Option B** | Người dùng nói/gõ một câu ý định; AI dùng câu + danh bạ + lịch sử + tin nhắn soạn trọn lệnh nháp, hỏi lại khi trùng tên | Trung bình · Co-creation | … |
-| **Option C** | Ví đọc thông báo tin nhắn (quyền Notification access trên Android), tự phát hiện yêu cầu đòi tiền, soạn sẵn lệnh và gửi đề xuất; người dùng chỉ duyệt | Cao · AI-initiated with review | https://claude.ai/artifact/Xdi55yv5qyrdf6iTFgbbMW |
+| **Option A** | Người dùng dán tin nhắn, bấm “Tách thông tin”; AI chỉ tách STK/ngân hàng/số tiền thành gợi ý cạnh từng ô, người dùng duyệt từng ô | Thấp · User-led / In-line copilot | https://claude.ai/artifact/Xdi55yv5qyrdf6iTFgbbMW (chọn A) |
+| **Option B** | Người dùng nói/gõ một câu ý định; AI dùng câu + danh bạ + lịch sử + tin nhắn soạn trọn lệnh nháp, hỏi lại khi trùng tên | Trung bình · Co-creation | https://claude.ai/artifact/Xdi55yv5qyrdf6iTFgbbMW (chọn B) |
+| **Option C** | Ví đọc thông báo tin nhắn (quyền Notification access trên Android), tự phát hiện yêu cầu đòi tiền, soạn sẵn lệnh và gửi đề xuất; người dùng chỉ duyệt | Cao · AI-initiated with review | https://claude.ai/artifact/Xdi55yv5qyrdf6iTFgbbMW (chọn C) |
 
 Ở cả 3 option, **chỉ người dùng mới chuyển được tiền** (PIN), và màn hình xác nhận chung luôn hiện tên chủ tài khoản, 4 số cuối STK và nhãn “chưa từng chuyển”.
 

@@ -141,6 +141,7 @@
       <li>Nút 🎤, “Soạn lệnh”, nhãn “Bản nháp do AI soạn”, dòng nguồn, badge “Chưa từng chuyển”.</li>
       <li>Không nói AI lấy dữ liệu từ đâu.</li>
     </ul>
+    <b>Nhật ký thao tác:</b><pre id="tt-log">Chưa có thao tác.</pre>
     <b>Micro:</b> bấm 🎤 dùng nhận giọng nói thật của Chrome/Edge (tiếng Việt, cần mạng và cho phép micro). Nếu không nghe được, màn hình báo để tester gõ — prototype không tự điền câu nào. Phần “AI hiểu câu” là canned output theo luật đơn giản trên dữ liệu mẫu.
   </div>
 </div>
@@ -150,7 +151,7 @@
   const $ = id => document.getElementById(id);
   const screens = ['s-input', 's-listen', 's-thinking', 's-draft', 's-manual', 's-confirm'];
   const show = id => screens.forEach(s => $(s).hidden = s !== id);
-  $('prog').textContent = TT.progress('B');
+  TT.renderProgress($('prog'), 'B');
   $('bal').textContent = TT.fmt(FX.balance);
 
   let draft = null, timer = null;
@@ -185,7 +186,7 @@
       if (finalText.trim()) { $('text').value = finalText.trim(); show('s-input'); }
       else micError('Không nghe thấy gì. Bạn thử nói lại hoặc gõ câu vào ô bên trái.');
     };
-    show('s-listen'); rec.start();
+    TT.log('Bấm micro để nói'); show('s-listen'); rec.start();
   };
   $('stopListen').onclick = () => { if (rec) rec.stop(); else show('s-input'); };
 
@@ -216,6 +217,7 @@
   $('draftBtn').onclick = () => {
     const t = $('text').value.trim();
     if (!t) { $('text').focus(); $('text').placeholder = 'Bạn hãy nói hoặc gõ một câu trước'; return; }
+    TT.log('Bấm “Soạn lệnh” với câu: ' + t);
     show('s-thinking');
     timer = setTimeout(() => { buildDraft(t); show('s-draft'); }, 1200);
   };
@@ -250,7 +252,7 @@
             <div><b>${TT.esc(p.holder)}</b><div class="muted">${TT.esc(p.bank)} · ${TT.acctHtml(p.acct)}</div>
             <div class="src">${src}</div><div>${TT.personBadge(p)}</div></div></button>`;
         }).join('') + '<button class="link" id="otherPerson" style="margin-top:8px">Người khác…</button>';
-      rc.querySelectorAll('.list-item').forEach(b => b.onclick = () => { draft.person = FX.people[b.dataset.id]; renderDraft(); });
+      rc.querySelectorAll('.list-item').forEach(b => b.onclick = () => { draft.person = FX.people[b.dataset.id]; TT.log('Chọn người nhận: ' + draft.person.holder); renderDraft(); });
       $('otherPerson').onclick = toManual;
     } else if (draft.person) {
       const p = draft.person;

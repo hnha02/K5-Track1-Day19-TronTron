@@ -26,7 +26,7 @@ body {
 
 /* ---------- Khung điện thoại ---------- */
 .phone {
-  width: 390px; height: min(780px, calc(100vh - 32px));
+  width: min(390px, 100%); height: min(780px, calc(100vh - 32px)); min-height: 560px;
   background: var(--bg); border-radius: 44px; overflow: hidden;
   display: flex; flex-direction: column; position: relative;
   border: 10px solid #111821;
@@ -38,7 +38,8 @@ body {
 }
 .statusbar .icons { letter-spacing: 2px; font-size: 11px; }
 .progress {
-  font-size: 12px; color: var(--ink-2); text-align: center; padding: 6px;
+  display: flex; justify-content: space-between; align-items: center; gap: 8px;
+  font-size: 12px; color: var(--ink-2); padding: 6px 14px;
   background: #fff; border-bottom: 1px solid var(--line); font-weight: 600; letter-spacing: .02em;
 }
 
@@ -167,3 +168,56 @@ body.note .fac-note { display: block; }
 .fac-note h3 { margin: 0 0 8px; font-size: 15px; }
 .fac-note ul { padding-left: 18px; margin: 4px 0 10px; }
 .fac-note a { color: var(--brand); }
+
+/* ---------- Bổ sung khi gộp A/B/C vào một link ---------- */
+@media (max-width: 440px) {
+  .stage { padding: 0; }
+  .phone { border-width: 0; border-radius: 0; height: 100vh; height: 100dvh; min-height: 0; box-shadow: none; }
+}
+.content, .sheet { scrollbar-width: none; }
+.sheet::-webkit-scrollbar { width: 0; }
+.progress .link { font-size: 12px; }
+.err { color: #c0362c; font-size: 13px; font-weight: 600; }
+.err:empty { display: none; }
+.ai-chip { display: inline-flex; align-items: center; gap: 6px; font-size: 12px; font-weight: 700; color: var(--brand);
+  background: var(--brand-soft); padding: 5px 10px; border-radius: 999px; }
+.sbtn { font: inherit; font-size: 13px; font-weight: 700; border-radius: 10px; padding: 7px 12px; cursor: pointer;
+  border: 1.5px solid var(--line); background: #fff; color: var(--ink); }
+.sbtn.ai { background: var(--brand); border-color: var(--brand); color: #fff; }
+.sbtn.sel { border-color: var(--brand); background: var(--brand-soft); color: var(--brand); }
+.sbtn:disabled { opacity: .5; cursor: not-allowed; }
+
+/* Lớp phủ bên trong khung điện thoại: thông báo, bottom sheet, toast */
+.notif { position: absolute; left: 8px; right: 8px; top: 34px; z-index: 20; display: flex; gap: 10px; align-items: flex-start;
+  background: rgba(255,255,255,.98); border: 1px solid var(--line); border-radius: 18px; padding: 12px;
+  box-shadow: 0 14px 32px -10px rgba(17,24,33,.45); animation: drop .35s ease-out; }
+.notif .open { flex: 1; display: flex; gap: 10px; text-align: left; border: 0; background: none; padding: 0; font: inherit; color: inherit; cursor: pointer; }
+.notif .logo { width: 32px; height: 32px; flex: none; border-radius: 9px; display: flex; align-items: center; justify-content: center;
+  background: linear-gradient(135deg, var(--brand), var(--brand-2)); font-size: 16px; }
+.notif .x { border: 0; background: var(--bg); width: 28px; height: 28px; border-radius: 50%; cursor: pointer; flex: none; font-size: 15px; }
+@keyframes drop { from { transform: translateY(-130%); } to { transform: none; } }
+.scrim { position: absolute; inset: 0; z-index: 30; background: rgba(17,24,33,.45); display: flex; align-items: flex-end; }
+.scrim[hidden] { display: none; }
+.sheet { background: #fff; width: 100%; border-radius: 22px 22px 0 0; padding: 18px; display: flex; flex-direction: column; gap: 10px;
+  max-height: 85%; overflow-y: auto; }
+.sheet h3 { margin: 0; font-size: 17px; }
+.sheet ol { margin: 0; padding-left: 20px; font-size: 14px; line-height: 1.5; }
+.toast { position: absolute; left: 12px; right: 12px; bottom: 20px; z-index: 40; background: var(--ink); color: #fff; border-radius: 12px;
+  padding: 11px 14px; display: flex; justify-content: space-between; gap: 10px; align-items: center; font-size: 14px; }
+.toast[hidden] { display: none; }
+.toast button { background: none; border: 0; color: #9be3cf; font-weight: 700; cursor: pointer; font: inherit; }
+
+/* Màn bắt đầu: chọn phương án */
+.choices { display: grid; grid-template-columns: repeat(3, 1fr); gap: 10px; }
+.choice { display: flex; flex-direction: column; align-items: center; gap: 4px; padding: 14px 6px; border-radius: 16px; text-decoration: none;
+  color: var(--ink); background: #fff; border: 1.5px solid var(--line); font-weight: 700; }
+.choice:hover { border-color: var(--brand-2); }
+.choice .l { font-size: 26px; color: var(--brand); line-height: 1; }
+.choice small { font-weight: 600; font-size: 11.5px; color: var(--ink-2); }
+.choice.done small { color: var(--brand); }
+
+/* Nhật ký thao tác trong ghi chú điều phối */
+.fac-note pre { white-space: pre-wrap; font-size: 12px; background: #fff; border: 1px solid var(--line); border-radius: 10px;
+  padding: 8px; max-height: 240px; overflow: auto; margin: 4px 0 0; }
+a:focus-visible, button:focus-visible { outline: 3px solid var(--brand-2); outline-offset: 2px; }
+@media (prefers-reduced-motion: reduce) { .notif, .screen, .ok-icon { animation: none; } }
