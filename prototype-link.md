@@ -8,7 +8,7 @@
 |---|---|---|---|---|
 | **A** | Dán tin nhắn → AI tách thành gợi ý cạnh từng ô → người dùng duyệt từng ô | Hoàng Minh Diệp | … | ☐ |
 | **B** | Nói/gõ một câu → AI soạn trọn lệnh nháp, hỏi lại khi trùng tên → người dùng sửa và xác nhận | Phùng Thị Nhài | … | ☐ |
-| **C** | Ví tự phát hiện tin nhắn đòi tiền → soạn sẵn lệnh, gửi đề xuất → người dùng duyệt | Trần Thị Hà Anh | … | ☐ |
+| **C** | Ví tự phát hiện tin nhắn đòi tiền → soạn sẵn lệnh, gửi đề xuất → người dùng duyệt | Trần Thị Hà Anh | https://claude.ai/artifact/Xdi55yv5qyrdf6iTFgbbMW · bản gốc: [prototypes/option-c.html](prototypes/option-c.html) | ☐ |
 
 **Thứ tự luân phiên khi test:**
 
@@ -19,3 +19,5 @@
 | 3 | P3 | C → A → B |
 
 **Cách reset prototype về trạng thái ban đầu:** …
+
+- **Option C:** bấm **↺ Làm lại từ đầu** (góc trên bên phải, hoặc ở màn hình hoàn tất). Ghi chú điều phối và nhật ký thao tác: bấm phím **D** hoặc thêm `#dieu-phoi` vào cuối link.
