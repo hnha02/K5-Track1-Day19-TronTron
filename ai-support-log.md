@@ -7,7 +7,7 @@
 | # | Thành viên | Công cụ AI | Chặng / Việc | Yêu cầu chính | Kết quả dùng được | Điểm AI sai & cách nhóm sửa |
 |---|---|---|---|---|---|---|
 | 1 | Hoàng Minh Diệp | Claude Code | Tạo khung thư mục và template các tệp nộp bài | Tạo cấu trúc repo đúng hướng dẫn nộp bài | Khung 8 tệp theo cấu trúc repo | … |
-| 2 | … | … | … | … | … | … |
+| 2 | Phùng Thị Nhài | Claude Code | Chặng 1–3: nháp Hypothesis, Comparison Contract, Data Fixture, Distance Check, Human–AI Decision Table | Soạn bản nháp chặng 1–3 từ Day19-input-pack.md để nhóm duyệt | Bản nháp trong three-option-design-sheet.md, README mục 1–3, TEAM.md, prototype-link.md (nhiệm vụ mẫu) | Cả nhóm đã đọc và duyệt bản nháp trước khi dựng prototype · … (ghi thêm nếu phát hiện chỗ AI sai) |
 | 3 | … | … | … | … | … | … |
 
 ## 2. Tóm tắt

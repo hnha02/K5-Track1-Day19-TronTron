@@ -33,21 +33,26 @@
 
 Ô “Nói hoặc gõ” trên ví: người dùng gõ/nói một câu như *“chuyển 200 nghìn cho Lan tiền cơm hôm qua”*, AI dùng câu đó + danh bạ + lịch sử để điền sẵn người nhận, số tiền, lời nhắn; người dùng xác nhận bằng PIN/vân tay.
 
-…(bổ sung nếu nhóm thu hẹp phạm vi ở ngày 19)…
+**Thu hẹp phạm vi ở ngày 19:** dữ liệu ngày 17 cho thấy với người nhận quen, việc chuyển đã đủ nhanh nhờ danh sách đã lưu (Insight 1). Nhóm giữ nguyên case nhưng tập trung vào **người nhận mới gửi STK/QR qua tin nhắn** (Insight 2) và **rủi ro chuyển nhầm người/số tiền** (Insight 3).
 
 ## 2. Hypothesis Problem
 
 > **Câu phát biểu 5 thành tố chốt ngày 19:**
-> Khi **[bối cảnh]** …, **[người dùng]** … gặp khó khăn trong việc **[nhiệm vụ]** … vì **[rào cản]** …, dẫn đến **[hậu quả]** ….
+> Khi **cần trả một khoản nhỏ cho người chưa có trong danh sách người nhận, chỉ có STK/ảnh QR gửi qua tin nhắn**, **người dùng ví/app ngân hàng chuyển tiền nhiều lần mỗi tuần** gặp khó khăn trong việc **tạo lệnh chuyển đúng người, đúng số tiền** vì **phải tự chép thông tin từ app nhắn tin sang app ngân hàng và tự gõ lại số tiền, trong khi app có thể tự điền một người nhận đã lưu nhưng sai người**, dẫn đến **mất 30 giây – 5 phút mỗi lần và đã có ca chuyển nhầm người/nhầm số tiền phải nhắn hỏi, tra soát**.
 
 **Dữ kiện ngày 17 làm điểm tựa (Gate 1):**
 
-- … (trích nguyên văn + mốc thời gian, ví dụ P1 02:45–02:48 *“mình nhập dư 1 số không”*)
-- …
+- P2: *“shipper mà, có thể là hôm nay anh này, có thể là hôm nay anh khác… mình hơi bị lười trong cái việc mà lưu số tài khoản và vào ngân hàng paste lại rồi mình dán rồi mình điền số tiền.”* → pain nằm ở người nhận mới.
+- P3 (01:42–01:48): *“Mình thấy trong việc chuyển tiền thì mất thời gian nhất có lẽ là việc nhập số tài khoản và số tiền.”*; ước lượng 3–5 phút nếu người mới (00:56–01:09).
+- P1 (02:45–02:48): *“mình nhập dư 1 số không”* → chuyển nhầm số tiền, phải chụp lịch sử gửi bạn xử lý.
+- P2: *“mình điền tài khoản của trung tâm vào nhưng mà khi mà chuyển khoản thì nó lại nhảy sang tài khoản của bạn mình và lúc đấy mình lại không biết.”* → app tự lấy người nhận đã lưu gây chuyển nhầm.
+
+**Giới hạn đã biết:** 2/3 ví dụ người nhận mới là người bán/shipper (P1, P2), P2 không đúng tiêu chí tuyển, P3 có độ tin cậy thấp. Các dữ kiện này chỉ là điểm tựa, **chưa** chứng minh bài toán.
 
 **Ẩn số còn chưa biết mà ngày 19 muốn kiểm:**
 
-- …
+- Khi AI điền sẵn người nhận và số tiền, người dùng muốn giao cho AI khâu nào, và họ có thực sự kiểm tra người nhận/số tiền trước khi xác nhận không?
+- Người dùng có chấp nhận nói số tiền, tên người nhận thành tiếng, hoặc cho ví đọc tin nhắn, để đổi lấy ít thao tác hơn không?
 
 ## 3. Three Solution Options
 
@@ -55,29 +60,31 @@ Chi tiết cơ chế và Human–AI Decision Table: [three-option-design-sheet.m
 
 | | Cơ chế hoạt động (ngắn gọn) | Mức tự trị Người – AI | Link prototype |
 |---|---|---|---|
-| **Option A** | … | … | … |
-| **Option B** | … | … | … |
-| **Option C** | … | … | … |
+| **Option A** | Người dùng dán tin nhắn, bấm “Tách thông tin”; AI chỉ tách STK/ngân hàng/số tiền thành gợi ý cạnh từng ô, người dùng duyệt từng ô | Thấp · User-led / In-line copilot | … |
+| **Option B** | Người dùng nói/gõ một câu ý định; AI dùng câu + danh bạ + lịch sử + tin nhắn soạn trọn lệnh nháp, hỏi lại khi trùng tên | Trung bình · Co-creation | … |
+| **Option C** | Ví tự phát hiện tin nhắn đòi tiền, soạn sẵn lệnh và gửi đề xuất; người dùng chỉ duyệt | Cao · AI-initiated with review | … |
+
+Ở cả 3 option, **chỉ người dùng mới chuyển được tiền** (PIN), và màn hình xác nhận chung luôn hiện tên chủ tài khoản, 4 số cuối STK và nhãn “chưa từng chuyển”.
 
 ## 4. Đóng góp của từng thành viên
 
 ### Hoàng Minh Diệp · 2A202603764
 
-- **Option phụ trách:** …
+- **Option phụ trách:** Option A — Tự điền, AI tách khi được gọi (tự trị thấp)
 - **Đóng góp vào Human–AI Decision Table:** …
 - **Hỗ trợ đồng đội:** …
 - **Phiên test chủ trì:** Tester P1 → [prototype-feedback-2A202603764.md](prototype-feedback-2A202603764.md)
 
 ### Phùng Thị Nhài · 2A202603725
 
-- **Option phụ trách:** …
+- **Option phụ trách:** Option B — Nói/gõ một câu, AI soạn lệnh (tự trị trung bình)
 - **Đóng góp vào Human–AI Decision Table:** …
 - **Hỗ trợ đồng đội:** …
 - **Phiên test chủ trì:** Tester P2 → [prototype-feedback-2A202603725.md](prototype-feedback-2A202603725.md)
 
 ### Trần Thị Hà Anh · 2A202603887
 
-- **Option phụ trách:** …
+- **Option phụ trách:** Option C — AI phát hiện và soạn sẵn (tự trị cao)
 - **Đóng góp vào Human–AI Decision Table:** …
 - **Hỗ trợ đồng đội:** …
 - **Phiên test chủ trì:** Tester P3 → [prototype-feedback-2A202603887.md](prototype-feedback-2A202603887.md)
