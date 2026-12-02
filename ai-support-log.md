@@ -8,7 +8,7 @@
 |---|---|---|---|---|---|---|
 | 1 | Hoàng Minh Diệp | Claude Code | Tạo khung thư mục và template các tệp nộp bài | Tạo cấu trúc repo đúng hướng dẫn nộp bài | Khung 8 tệp theo cấu trúc repo | … |
 | 2 | Phùng Thị Nhài | Claude Code | Chặng 1–3: nháp Hypothesis, Comparison Contract, Data Fixture, Distance Check, Human–AI Decision Table | Soạn bản nháp chặng 1–3 từ Day19-input-pack.md để nhóm duyệt | Bản nháp trong three-option-design-sheet.md, README mục 1–3, TEAM.md, prototype-link.md (nhiệm vụ mẫu) | Cả nhóm đã đọc và duyệt bản nháp trước khi dựng prototype · … (ghi thêm nếu phát hiện chỗ AI sai) |
-| 3 | … | … | … | … | … | … |
+| 3 | Phùng Thị Nhài | Claude Code | Chặng 4: dựng micro-prototype Option B (HTML/CSS/JS) | Dựng màn hình bối cảnh, Option B “Nói hoặc gõ”, màn hình xác nhận + PIN giả, canned AI output | `prototype/index.html`, `prototype/option-b.html`, `prototype/shared/` | … (ghi sau khi bấm thử chéo) |
 
 ## 2. Tóm tắt
 

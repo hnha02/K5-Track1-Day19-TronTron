@@ -1,0 +1,61 @@
+<!doctype html>
+<html lang="vi">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>TronTron · Màn hình bối cảnh chung</title>
+<link rel="stylesheet" href="shared/style.css">
+<script src="shared/fixture.js"></script>
+<script src="shared/common.js"></script>
+</head>
+<body>
+<div class="stage">
+  <!-- MÀN HÌNH 1: COMMON CONTEXT — giống hệt nhau cho A/B/C -->
+  <div class="phone">
+    <div class="statusbar" style="background:#fff"><span>19:43</span><span class="icons">▂▄▆ 5G ▮</span></div>
+    <div class="bar chat">
+      <div class="avatar" style="width:38px;height:38px;font-size:14px;background:linear-gradient(135deg,#ffd8a8,#ffa94d);color:#7a3d00">M</div>
+      <div>Minh (nhóm dự án)<small>● Đang hoạt động</small></div>
+    </div>
+    <div class="content chat-body">
+      <div class="chat-time">Hôm nay 12:58</div>
+      <div class="bubble-row"><div class="avatar">M</div><div class="bubble">Cơm trưa nay ngon ghê, lần sau đi tiếp nha 😋</div></div>
+      <div class="chat-time" id="msgTime"></div>
+      <div class="bubble-row"><div class="avatar">M</div><div class="bubble" id="msg"></div></div>
+      <div style="flex:1"></div>
+      <div class="card" style="background:var(--bg)">
+        <div class="label">Tình huống</div>
+        <div style="line-height:1.5">Trưa nay nhóm dự án 4 người đi ăn cơm. <b>Minh</b> — bạn mới trong nhóm, bạn chưa chuyển tiền cho Minh bao giờ — đã trả hộ cả bàn và vừa nhắn tin.</div>
+        <div class="label" style="margin-top:12px">Nhiệm vụ</div>
+        <div id="task" style="font-weight:600"></div>
+      </div>
+      <a class="btn" id="start">Mở ví để trả tiền</a>
+    </div>
+  </div>
+
+  <!-- Ghi chú điều phối: chỉ hiện với ?note=1 -->
+  <div class="fac-note">
+    <h3>Dành cho người điều phối</h3>
+    <div>Thứ tự phiên này: <b id="ord"></b></div>
+    <ul>
+      <li><a href="index.html?order=ABC&note=1">Phiên 1 · P1 · A → B → C</a></li>
+      <li><a href="index.html?order=BCA&note=1">Phiên 2 · P2 · B → C → A</a></li>
+      <li><a href="index.html?order=CAB&note=1">Phiên 3 · P3 · C → A → B</a></li>
+    </ul>
+    <div>Đưa tester link <b>không có</b> <code>note=1</code>, ví dụ <code>index.html?order=BCA</code>.</div>
+    <h3 style="margin-top:12px">Kết quả các lượt chuyển</h3>
+    <ul id="results"></ul>
+    <button class="btn secondary" id="reset">Xoá kết quả · bắt đầu phiên mới</button>
+  </div>
+</div>
+<script>
+  document.getElementById('msg').textContent = FX.message.text;
+  document.getElementById('msgTime').textContent = 'Hôm nay ' + FX.message.time;
+  document.getElementById('task').textContent = FX.task;
+  document.getElementById('start').href = TT.optionUrl(TT.ORDER[0]);
+  document.getElementById('ord').textContent = TT.ORDER.split('').join(' → ');
+  TT.renderResults(document.getElementById('results'));
+  document.getElementById('reset').onclick = () => { TT.reset(); TT.renderResults(document.getElementById('results')); };
+</script>
+</body>
+</html>

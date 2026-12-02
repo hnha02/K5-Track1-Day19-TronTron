@@ -1,0 +1,314 @@
+<!doctype html>
+<html lang="vi">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>TronTron · Phương án B</title>
+<link rel="stylesheet" href="shared/style.css">
+<script src="shared/fixture.js"></script>
+<script src="shared/common.js"></script>
+<style>
+  .balance { background: #fff; border-radius: 18px; padding: 14px 16px; display: flex; justify-content: space-between; align-items: center;
+    border: 1px solid var(--line); }
+  .balance b { font-size: 18px; }
+  .composer { background: #fff; border: 1.5px solid var(--line); border-radius: 22px; padding: 14px; display: flex; flex-direction: column; gap: 12px;
+    box-shadow: 0 10px 24px -18px rgba(16,24,40,.5); transition: border-color .15s, box-shadow .15s; }
+  .composer:focus-within { border-color: var(--brand-2); box-shadow: 0 0 0 4px rgba(18,163,122,.12); }
+  .composer textarea { border: 0; padding: 2px; min-height: 84px; resize: none; font-size: 17px; line-height: 1.45; box-shadow: none !important; }
+  .composer-foot { display: flex; align-items: center; justify-content: space-between; gap: 10px; }
+  .mic { width: 52px; height: 52px; flex: none; border-radius: 50%; border: 0; cursor: pointer; color: #fff; font-size: 22px;
+    background: linear-gradient(135deg, var(--brand), var(--brand-2)); box-shadow: 0 8px 18px -8px rgba(10,124,92,.7); }
+  .mic:hover { filter: brightness(1.06); }
+  .mic-label { font-size: 12.5px; color: var(--ink-2); }
+  .listening { text-align: center; padding: 40px 0 16px; display: flex; flex-direction: column; align-items: center; gap: 14px; }
+  .orb { width: 112px; height: 112px; border-radius: 50%; position: relative; display: flex; align-items: center; justify-content: center;
+    background: linear-gradient(135deg, var(--brand), var(--brand-2)); color: #fff; font-size: 40px; }
+  .orb::before, .orb::after { content: ""; position: absolute; inset: 0; border-radius: 50%; background: var(--brand-2); opacity: .35; animation: ring 1.6s infinite ease-out; z-index: -1; }
+  .orb::after { animation-delay: .8s; }
+  .orb-wrap { position: relative; z-index: 0; }
+  @keyframes ring { from { transform: scale(1); opacity: .4; } to { transform: scale(1.7); opacity: 0; } }
+  .heard { font-size: 19px; font-weight: 600; min-height: 56px; padding: 0 10px; line-height: 1.4; }
+  .dots span { display: inline-block; width: 8px; height: 8px; margin: 0 3px; border-radius: 50%; background: var(--brand); animation: b 1s infinite; }
+  .dots span:nth-child(2) { animation-delay: .15s; } .dots span:nth-child(3) { animation-delay: .3s; }
+  @keyframes b { 0%, 80%, 100% { transform: translateY(0); opacity: .4; } 40% { transform: translateY(-6px); opacity: 1; } }
+  .src { font-size: 12px; color: var(--ink-2); margin-top: 6px; display: flex; gap: 6px; align-items: center; }
+  .src::before { content: "🔎"; font-size: 11px; }
+  .fieldhead { display: flex; justify-content: space-between; align-items: center; }
+  .ai-chip { display: inline-flex; align-items: center; gap: 6px; font-size: 12px; font-weight: 700; color: var(--brand);
+    background: var(--brand-soft); padding: 5px 10px; border-radius: 999px; }
+  .said { background: #fff; border-radius: 14px; padding: 10px 12px; font-size: 14px; color: var(--ink-2); border: 1px dashed var(--line); }
+</style>
+</head>
+<body>
+<div class="stage">
+  <div class="phone">
+    <div class="statusbar"><span>19:45</span><span class="icons">▂▄▆ 5G ▮</span></div>
+    <div class="progress" id="prog"></div>
+    <div class="bar"><div class="logo">💸</div><div>Ví TronPay<small>Chuyển tiền</small></div></div>
+
+    <!-- MÀN HÌNH 2: CRITICAL INTERACTION — Nói hoặc gõ một câu -->
+    <div class="content screen" id="s-input">
+      <div class="balance"><span class="muted">Số dư khả dụng</span><b id="bal"></b></div>
+      <div class="composer">
+        <div class="label" style="margin:0">Nói hoặc gõ</div>
+        <textarea id="text" autocomplete="off" placeholder="Ví dụ: “chuyển 50 nghìn cho Hà tiền gửi xe”"></textarea>
+        <div class="composer-foot">
+          <span class="mic-label">Bấm để nói</span>
+          <button class="mic" id="mic" title="Nói">🎙</button>
+        </div>
+      </div>
+      <div class="warn" id="micMsg" hidden></div>
+      <div class="hint"><span>ℹ️</span><span>AI dùng câu bạn nói, danh bạ, lịch sử chuyển và tin nhắn bạn chia sẻ để soạn lệnh nháp. Bạn luôn xem lại trước khi chuyển.</span></div>
+      <button class="btn" id="draftBtn">Soạn lệnh</button>
+      <div style="flex:1"></div>
+      <button class="btn ghost" id="toManual0">Điền tay</button>
+    </div>
+
+    <div class="content screen" id="s-listen" hidden>
+      <div class="listening">
+        <div class="orb-wrap"><div class="orb">🎙</div></div>
+        <div style="font-weight:700;color:var(--brand)">Đang nghe…</div>
+        <div class="heard" id="heard"></div>
+      </div>
+      <div style="flex:1"></div>
+      <button class="btn secondary" id="stopListen">Dừng</button>
+    </div>
+
+    <div class="content screen" id="s-thinking" hidden>
+      <div class="listening">
+        <div class="ai-chip">✨ AI</div>
+        <div style="font-weight:700;font-size:18px">Đang soạn lệnh</div>
+        <div class="dots"><span></span><span></span><span></span></div>
+      </div>
+      <div style="flex:1"></div>
+      <button class="btn secondary" id="stopThink">Dừng</button>
+    </div>
+
+    <!-- Bản nháp do AI soạn -->
+    <div class="content screen" id="s-draft" hidden>
+      <div class="fieldhead"><span class="ai-chip">✨ Bản nháp do AI soạn</span><button class="link" id="redo">↺ Nói lại</button></div>
+      <div class="said">Bạn nói: “<span id="said"></span>”</div>
+
+      <div class="card" id="recipCard"></div>
+
+      <div class="card">
+        <div class="fieldhead"><div class="label">Số tiền</div><button class="link" id="editAmt">Sửa</button></div>
+        <div class="big" id="amtView"></div>
+        <input id="amtInput" inputmode="numeric" hidden>
+        <div class="src" id="amtSrc"></div>
+        <div class="warn" id="amtWarn" hidden style="margin-top:8px"></div>
+      </div>
+
+      <div class="card">
+        <div class="fieldhead"><div class="label">Lời nhắn</div><button class="link" id="editNote">Sửa</button></div>
+        <div id="noteView"></div>
+        <input id="noteInput" hidden>
+        <div class="src">AI viết từ câu bạn nói</div>
+      </div>
+
+      <button class="btn" id="toConfirm" disabled>Tiếp tục</button>
+      <div class="row">
+        <button class="btn ghost" id="toManual">Chuyển sang điền tay</button>
+        <button class="btn ghost" id="cancel">Huỷ</button>
+      </div>
+    </div>
+
+    <!-- Fallback điền tay (giữ dữ liệu AI đã nháp) -->
+    <div class="content screen" id="s-manual" hidden></div>
+
+    <!-- MÀN HÌNH 3: RESULT / USER DECISION — xác nhận, PIN, kết quả (chung) -->
+    <div class="content screen" id="s-confirm" hidden></div>
+  </div>
+
+  <!-- Prototype Annotation — chỉ hiện với ?note=1 -->
+  <div class="fac-note">
+    <h3>THÔNG TIN KIỂM THỬ: OPTION B</h3>
+    <b>Kỳ vọng hành vi của tester:</b>
+    <ul>
+      <li>Tự nói (bấm 🎤) hoặc gõ một câu kiểu “chuyển 85k cho Minh tiền cơm”.</li>
+      <li>Thấy AI hỏi “có 2 người tên Minh” và tự chọn đúng Nguyễn Đức Minh (người nhận mới, từ tin nhắn).</li>
+      <li>Kiểm tra số tiền 85.000đ trước khi bấm Tiếp tục và nhập PIN.</li>
+    </ul>
+    <b>Điểm nóng cần quan sát:</b>
+    <ul>
+      <li>Chọn nói hay gõ? Có ngại nói thành tiếng không?</li>
+      <li>Có đọc dòng nguồn và cảnh báo trùng tên, hay chọn nhanh Lê Văn Minh (đã lưu)?</li>
+      <li>Nếu gõ 340k: có đọc cảnh báo số tiền không?</li>
+      <li>Có dùng Sửa / Nói lại / Chuyển sang điền tay không?</li>
+    </ul>
+    <b>Không giải thích:</b>
+    <ul>
+      <li>Nút 🎤, “Soạn lệnh”, nhãn “Bản nháp do AI soạn”, dòng nguồn, badge “Chưa từng chuyển”.</li>
+      <li>Không nói AI lấy dữ liệu từ đâu.</li>
+    </ul>
+    <b>Micro:</b> bấm 🎤 dùng nhận giọng nói thật của Chrome/Edge (tiếng Việt, cần mạng và cho phép micro). Nếu không nghe được, màn hình báo để tester gõ — prototype không tự điền câu nào. Phần “AI hiểu câu” là canned output theo luật đơn giản trên dữ liệu mẫu.
+  </div>
+</div>
+
+<script>
+(function () {
+  const $ = id => document.getElementById(id);
+  const screens = ['s-input', 's-listen', 's-thinking', 's-draft', 's-manual', 's-confirm'];
+  const show = id => screens.forEach(s => $(s).hidden = s !== id);
+  $('prog').textContent = TT.progress('B');
+  $('bal').textContent = TT.fmt(FX.balance);
+
+  let draft = null, timer = null;
+
+  /* ---- Nói: nhận giọng nói thật (Web Speech API của Chrome/Edge), không tự điền câu dựng sẵn ---- */
+  $('text').value = '';  // tránh trình duyệt tự khôi phục chữ cũ khi tải lại trang
+  const SR = window.SpeechRecognition || window.webkitSpeechRecognition;
+  let rec = null, finalText = '';
+  function micError(msg) { show('s-input'); $('micMsg').textContent = msg; $('micMsg').hidden = false; }
+  $('mic').onclick = () => {
+    $('micMsg').hidden = true;
+    if (!SR) { micError('Trình duyệt này chưa hỗ trợ nói. Bạn hãy gõ câu vào ô bên trái.'); return; }
+    finalText = ''; $('heard').textContent = 'Hãy nói câu của bạn…';
+    $('heard').style.color = 'var(--ink-2)';
+    rec = new SR(); rec.lang = 'vi-VN'; rec.interimResults = true; rec.continuous = false;
+    rec.onresult = e => {
+      let interim = '';
+      for (let i = e.resultIndex; i < e.results.length; i++) {
+        if (e.results[i].isFinal) finalText += e.results[i][0].transcript; else interim += e.results[i][0].transcript;
+      }
+      $('heard').textContent = (finalText + interim) || 'Hãy nói câu của bạn…';
+      $('heard').style.color = 'var(--ink)';
+    };
+    rec.onerror = e => {
+      rec = null;
+      micError(e.error === 'not-allowed' || e.error === 'service-not-allowed'
+        ? 'Chưa được cấp quyền micro. Bạn có thể gõ câu vào ô bên trái.'
+        : 'Không nghe rõ. Bạn thử nói lại hoặc gõ câu vào ô bên trái.');
+    };
+    rec.onend = () => {
+      if (!rec) return; rec = null;
+      if (finalText.trim()) { $('text').value = finalText.trim(); show('s-input'); }
+      else micError('Không nghe thấy gì. Bạn thử nói lại hoặc gõ câu vào ô bên trái.');
+    };
+    show('s-listen'); rec.start();
+  };
+  $('stopListen').onclick = () => { if (rec) rec.stop(); else show('s-input'); };
+
+  /* ---- Hiểu câu (canned AI: luật đơn giản trên dữ liệu mẫu) ---- */
+  function parseAmount(t) {
+    const s = t.toLowerCase();
+    if (/tám (mươi )?lăm/.test(s)) return 85000;
+    if (/ba trăm bốn (mươi)?/.test(s)) return 340000;
+    const m = s.match(/(\d[\d.,]*)\s*(k|nghìn|ngàn|nghin|ngan|tr|triệu|trieu)?/);
+    if (!m) return null;
+    let n = parseFloat(m[1].replace(/[.,](?=\d{3}\b)/g, '').replace(',', '.'));
+    const u = m[2] || '';
+    if (/^(k|ngh|ng)/.test(u)) n *= 1000; else if (/^tr/.test(u)) n *= 1000000;
+    return Math.round(n);
+  }
+  function parsePeople(t) {
+    const s = t.toLowerCase();
+    if (/minh/.test(s)) return ['newMinh', 'oldMinh'];
+    if (/(^|[\s,])(mẹ|me)([\s,.!]|$)/.test(s)) return ['me'];
+    if (/(^|[\s,])(hà|ha)([\s,.!]|$)/.test(s)) return ['ha'];
+    return [];
+  }
+  function parseNote(t) {
+    const m = t.match(/(tiền\s.+)$/i);
+    return m ? m[1].trim().replace(/^./, c => c.toUpperCase()) : 'Chuyển tiền';
+  }
+
+  $('draftBtn').onclick = () => {
+    const t = $('text').value.trim();
+    if (!t) { $('text').focus(); $('text').placeholder = 'Bạn hãy nói hoặc gõ một câu trước'; return; }
+    show('s-thinking');
+    timer = setTimeout(() => { buildDraft(t); show('s-draft'); }, 1200);
+  };
+  $('stopThink').onclick = () => { clearTimeout(timer); show('s-input'); };
+
+  function buildDraft(t) {
+    const amt = parseAmount(t);
+    const cands = parsePeople(t);
+    draft = {
+      said: t,
+      candidates: cands,
+      person: cands.length === 1 ? FX.people[cands[0]] : null,   // Ask khi có ≥ 2 ứng viên: không tự chọn
+      amount: amt != null ? amt : 85000,
+      amountFromMsg: amt == null,
+      note: parseNote(t)
+    };
+    renderDraft();
+  }
+
+  function renderDraft() {
+    $('said').textContent = draft.said;
+    // Người nhận
+    const rc = $('recipCard');
+    if (draft.candidates.length > 1) {
+      rc.innerHTML = '<div class="label">Người nhận</div>' +
+        '<div class="warn">Có 2 người tên “Minh”. Bạn muốn chuyển cho ai?</div>' +
+        draft.candidates.map(id => {
+          const p = FX.people[id];
+          const src = p.saved ? 'Trong danh sách người nhận đã lưu' : 'Từ tin nhắn Messenger của Minh lúc ' + FX.message.time;
+          return `<button class="list-item${draft.person && draft.person.id === id ? ' selected' : ''}" data-id="${id}" style="margin-top:8px">
+            <div class="avatar">${TT.initials(p.holder)}</div>
+            <div><b>${TT.esc(p.holder)}</b><div class="muted">${TT.esc(p.bank)} · ${TT.acctHtml(p.acct)}</div>
+            <div class="src">${src}</div><div>${TT.personBadge(p)}</div></div></button>`;
+        }).join('') + '<button class="link" id="otherPerson" style="margin-top:8px">Người khác…</button>';
+      rc.querySelectorAll('.list-item').forEach(b => b.onclick = () => { draft.person = FX.people[b.dataset.id]; renderDraft(); });
+      $('otherPerson').onclick = toManual;
+    } else if (draft.person) {
+      const p = draft.person;
+      rc.innerHTML = `<div class="fieldhead"><div class="label">Người nhận</div><button class="link" id="chg">Đổi</button></div>
+        <div class="person"><div class="avatar">${TT.initials(p.holder)}</div><div><b>${TT.esc(p.holder)}</b>
+        <div class="muted">${TT.esc(p.bank)} · ${TT.acctHtml(p.acct)}</div>
+        <div class="src">Trong danh sách người nhận đã lưu</div><div>${TT.personBadge(p)}</div></div></div>`;
+      $('chg').onclick = toManual;
+    } else {
+      rc.innerHTML = `<div class="label">Người nhận</div>
+        <div class="warn">AI chưa xác định được người nhận từ câu của bạn.</div>
+        <button class="btn secondary" id="pickManual" style="margin-top:8px">Chọn hoặc nhập người nhận</button>`;
+      $('pickManual').onclick = toManual;
+    }
+    // Số tiền
+    $('amtView').textContent = TT.fmt(draft.amount);
+    $('amtSrc').textContent = draft.amountFromMsg ? 'Lấy từ tin nhắn của Minh (phần mỗi người)' : 'Từ câu bạn nói';
+    const w = $('amtWarn');
+    if (draft.amountFromMsg) { w.hidden = false; w.textContent = 'Câu của bạn chưa có số tiền. Tin nhắn của Minh có 2 số: 340k (tổng) và 85k (mỗi người). Kiểm tra lại số tiền.'; }
+    else if (draft.amount === 340000) { w.hidden = false; w.textContent = 'Tin nhắn của Minh ghi tổng 340k, mỗi người 85k. Bạn có chắc muốn chuyển 340.000đ?'; }
+    else w.hidden = true;
+    // Lời nhắn
+    $('noteView').textContent = draft.note;
+    $('toConfirm').disabled = !draft.person || !draft.amount;
+  }
+
+  function inlineEdit(viewId, inputId, get, set) {
+    const v = $(viewId), inp = $(inputId);
+    if (inp.hidden) { inp.value = get(); inp.hidden = false; v.hidden = true; inp.focus(); }
+    else { set(inp.value); inp.hidden = true; v.hidden = false; renderDraft(); }
+  }
+  $('editAmt').onclick = () => inlineEdit('amtView', 'amtInput', () => draft.amount,
+    val => { const n = parseInt(String(val).replace(/\D/g, ''), 10); if (n) { draft.amount = n; draft.amountFromMsg = false; } });
+  $('amtInput').onkeydown = e => { if (e.key === 'Enter') $('editAmt').click(); };
+  $('editNote').onclick = () => inlineEdit('noteView', 'noteInput', () => draft.note, val => { draft.note = val.trim() || draft.note; });
+  $('noteInput').onkeydown = e => { if (e.key === 'Enter') $('editNote').click(); };
+
+  $('redo').onclick = () => { show('s-input'); $('text').select(); };
+  $('cancel').onclick = () => { draft = null; $('text').value = ''; show('s-input'); };
+
+  /* ---- Fallback: điền tay, giữ dữ liệu đã nháp ---- */
+  function toManual() {
+    TT.renderManual($('s-manual'), draft || {}, {
+      onNext: d => { draft = Object.assign(draft || { candidates: [] }, d); toConfirm(); },
+      onCancel: () => show(draft ? 's-draft' : 's-input')
+    });
+    show('s-manual');
+  }
+  $('toManual').onclick = toManual;
+  $('toManual0').onclick = () => { draft = null; toManual(); };
+
+  /* ---- Màn hình 3: xác nhận chung ---- */
+  function toConfirm() {
+    TT.renderConfirm($('s-confirm'), draft, { option: 'B', onBack: () => { if (draft.said) { renderDraft(); show('s-draft'); } else toManual(); } });
+    show('s-confirm');
+  }
+  $('toConfirm').onclick = toConfirm;
+})();
+</script>
+</body>
+</html>
