@@ -33,7 +33,7 @@
 
 ## 3. Quyết định Next Change (đúng MỘT)
 
-> *Đề xuất từ bản tổng hợp, cả nhóm xác nhận trước khi nộp.*
+> *Cả nhóm đã xác nhận Next Change này.*
 
 **Next Change:** Giữ cơ chế của **Option C** (Ví đọc tin nhắn và soạn sẵn người nhận, nội dung), nhưng **biến số tiền thành bước người dùng tự chọn trên thẻ đề xuất**: khi tin nhắn có nhiều hơn một con số (ví dụ 340k tổng và 85k mỗi người), thẻ liệt kê **tất cả** số tiền tìm thấy kèm câu trích từ tin nhắn, **không chọn sẵn**, và nút Chuyển chỉ bật sau khi người dùng chạm chọn. Màn xác nhận ghi rõ “Bước tiếp theo cần PIN”.
 

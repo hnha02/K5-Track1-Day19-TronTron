@@ -95,9 +95,9 @@ Chi tiết cơ chế và Human–AI Decision Table: [three-option-design-sheet.m
 
 | Phiên | Người điều phối | Dữ kiện quan sát chính (OBSERVED) | Option được chọn |
 |---|---|---|---|
-| 1 | Hoàng Minh Diệp | … | … |
-| 2 | Phùng Thị Nhài | … | … |
-| 3 | Trần Thị Hà Anh | … | … |
+| 1 | Hoàng Minh Diệp | Thứ tự A → B → C. Ở A phải bấm back về tin nhắn để copy; nhận xét nguyên văn: *“nhiều nút phải bấm và chọn, quá phiền và tốn thời gian”*. Ở C hỏi *“bấm vào thông báo thì có hỏi PIN không, hay chuyển luôn?”* và lo ví đọc tin nhắn có lộ gì không. | C |
+| 2 | Phùng Thị Nhài | Thứ tự thực tế A → B → C. Ở A hỏi nhãn “(không bắt buộc)” có bỏ qua được không. Ở B mic không thu âm, P2 dán cả tin nhắn; prototype điền 340.000đ, P2 bấm “Sửa” thành 85000. Ở C rà chuột qua người nhận, số tiền, lời nhắn rồi bấm “Chuyển 85.000đ”, không sửa gì. | C |
+| 3 | Trần Thị Hà Anh | Thứ tự C → A → B. Ở A hỏi người điều phối sao chép tin nhắn ở đâu. Dừng và đọc cảnh báo ở cả 3 chỗ mơ hồ (2 số tiền, 2 người tên Minh), chuyển đúng ở cả 3 lượt. Ở C không hiểu vì sao Ví biết Minh đòi tiền. Ở màn xác nhận chỉ kiểm tên, không kiểm 4 số cuối. | C |
 
 ### 5.2 Bảng tổng hợp 3 phiên
 
@@ -105,20 +105,28 @@ Xem đầy đủ: [group-feedback-synthesis.md](group-feedback-synthesis.md).
 
 | Nội dung | Phiên 1 | Phiên 2 | Phiên 3 | Pattern / Đối lập |
 |---|---|---|---|---|
-| First Action | … | … | … | … |
-| Major Breakdown | … | … | … | … |
-| Control Taken | … | … | … | … |
-| Selected Option | … | … | … | … |
-| Key Trade-off | … | … | … | … |
+| First Action | A: back về tin nhắn để copy · B: bật mic · C: mở thông báo | A: quay lại chat copy, dán, “Tách thông tin” · B: bấm mic (không thu âm), dán tin nhắn · C: bấm thông báo | A: hỏi người điều phối copy ở đâu · B: bấm mic · C: mở thông báo | 3/3 mở C bằng thông báo; 3/3 bấm mic đầu tiên ở B; 3/3 phải tìm đường về tin nhắn ở A |
+| Major Breakdown | A quá nhiều nút; C không rõ có PIN không, lo bảo mật | A hiểu nhầm “(không bắt buộc)”; B mic hỏng, điền 340k | A không biết copy ở đâu; C không hiểu vì sao Ví biết | Điểm bắt đầu của A không tự giải thích được (3/3); nguồn dữ liệu của C chưa rõ (2/3) |
+| Control Taken | Làm lại để về tin nhắn; “Dùng” từng gợi ý | Chọn chip 85k (A); chọn đúng Minh, “Sửa” số tiền và lời nhắn (B); không sửa gì ở C | Không dùng nút sửa nào | Ở C không ai dùng Sửa / Nhắc sau / Bỏ qua; chỉ sửa khi prototype bắt chọn hoặc giá trị sai lộ rõ |
+| Selected Option | C | C | C | 3/3 chọn C: không phải copy/gõ lại thông tin |
+| Key Trade-off | Đổi bảo mật tin nhắn lấy tốc độ; muốn tự nhìn lại số tiền và tên trước PIN | Chấp nhận rủi ro AI sai số tiền để tiện; muốn tự làm phần số tiền | Muốn tự kiểm tra và xác nhận thanh toán; lo AI sai khi có nhiều STK/số tiền | 3/3 giao AI việc đọc và điền, giữ lại bước xác nhận; 2/3 nêu đích danh số tiền |
 
 ### 5.3 Next Change (đúng một)
 
-…
+**Giữ cơ chế của Option C** (Ví đọc tin nhắn và soạn sẵn người nhận, nội dung), nhưng **biến số tiền thành bước người dùng tự chọn trên thẻ đề xuất**: khi tin nhắn có nhiều hơn một con số (ví dụ 340k tổng và 85k mỗi người), thẻ liệt kê tất cả số tiền tìm thấy kèm câu trích từ tin nhắn, **không chọn sẵn**, và nút Chuyển chỉ bật sau khi người dùng chạm chọn. Màn xác nhận ghi rõ “Bước tiếp theo cần PIN”.
+
+**Vì sao:** 3/3 chọn C vì không phải copy/gõ lại, nhưng 3/3 muốn tự giữ bước kiểm tra và 2/3 nêu đích danh số tiền. Ở C, P2 và P3 bấm chuyển mà không sửa gì, P3 chỉ kiểm tên, nên khi số tiền đã điền sẵn thì việc kiểm tra chỉ là nhìn qua. Nơi người dùng thực sự đọc minh chứng và chọn đúng là nơi prototype bắt họ chọn (chip 340k/85k ở A, 2 người tên Minh ở B). P1 thấy duyệt từng ô là quá phiền, nên chỉ thêm **một** điểm chọn.
+
+*Cả nhóm đã xác nhận Next Change này.* Chi tiết dữ kiện: [group-feedback-synthesis.md](group-feedback-synthesis.md#3-quyết-định-next-change-đúng-một).
 
 ### 5.4 Still Unproven
 
 - **Tính khả thi của Option C:** cơ chế chỉ làm được trên Android qua quyền đọc thông báo; iOS không cho, và Messenger mã hoá đầu cuối nên ví không đọc được hộp thư. Ví chỉ thấy nội dung hiện trên thông báo (có thể bị rút gọn). Buổi test chỉ đo phản ứng của người dùng với mức tự trị cao, không chứng minh C làm được.
-- …
+- **Có bắt được lỗi thật không:** buổi test chưa có lượt nào C điền sai, nên chưa biết khi phải tự chọn số tiền người dùng có chọn đúng lúc AI đề xuất sai không.
+- **C còn nhanh nhất không:** thêm bước chọn số tiền có làm C mất lợi thế “nhanh nhất, tiện nhất” mà cả 3 người dựa vào để chọn không.
+- **Quyền đọc tin nhắn ngoài đời thật:** P1 lo bảo mật, P3 không hiểu vì sao Ví biết; chưa biết người dùng có chấp nhận cấp quyền trên máy thật không.
+- **Cơ chế “nói một câu” của B chưa được kiểm chứng:** mic không thu âm ở phiên 2, P2 dán nguyên tin nhắn; chưa biết người dùng có ngại nói thành tiếng nơi công cộng không.
+- **3/3 chọn C chưa đủ để nói người dùng muốn mức tự trị cao:** ba người, một tình huống, một bộ dữ liệu mẫu; 2/3 phiên thử C cuối cùng (A → B → C).
 
 ## 6. AI Support Log
 
