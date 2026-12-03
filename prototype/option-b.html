@@ -142,7 +142,7 @@
       <li>Không nói AI lấy dữ liệu từ đâu.</li>
     </ul>
     <b>Nhật ký thao tác:</b><pre id="tt-log">Chưa có thao tác.</pre>
-    <b>Micro:</b> bấm 🎤 dùng nhận giọng nói thật của Chrome/Edge (tiếng Việt, cần mạng và cho phép micro). Nếu không nghe được, màn hình báo để tester gõ — prototype không tự điền câu nào. Phần “AI hiểu câu” là canned output theo luật đơn giản trên dữ liệu mẫu.
+    <b>Micro:</b> trong link claude.ai, bấm 🎤 dùng nhận giọng nói của nền tảng (lần đầu hỏi quyền; cần Chrome/Edge hoặc app Claude trên máy tính). Mở file/localhost thì dùng nhận giọng nói của Chrome/Edge (tiếng Việt, cần mạng và cho phép micro). Nếu không nghe được, màn hình báo để tester gõ — prototype không tự điền câu nào. Phần “AI hiểu câu” là canned output theo luật đơn giản trên dữ liệu mẫu.
   </div>
 </div>
 
@@ -161,9 +161,44 @@
   const SR = window.SpeechRecognition || window.webkitSpeechRecognition;
   let rec = null, finalText = '';
   function micError(msg) { show('s-input'); $('micMsg').textContent = msg; $('micMsg').hidden = false; }
+
+  /* Khi chạy trong link claude.ai: dùng nhận giọng nói của nền tảng (capability "dictation"),
+     vì trang không được dùng thẳng micro của trình duyệt. Chạy file/localhost: dùng Web Speech như cũ. */
+  let DICT = null, dictOn = false;
+  const DICT_MSG = {
+    not_granted: 'Chưa được cấp quyền micro. Bạn có thể gõ câu vào ô phía trên.',
+    dismissed: 'Bạn chưa cho phép dùng micro. Bấm micro lần nữa, hoặc gõ câu vào ô phía trên.',
+    unavailable: 'Chế độ nói chưa dùng được ở đây. Bạn hãy gõ câu vào ô phía trên.',
+    rate_limited: 'Micro đang bận. Bạn thử lại sau ít giây hoặc gõ câu vào ô phía trên.'
+  };
+  const dictMsg = c => DICT_MSG[c] || 'Không nghe rõ. Bạn thử nói lại hoặc gõ câu vào ô phía trên.';
+  if (window.claude && window.claude.use) {
+    window.claude.use('dictation').then(d => {
+      if (!d) return;
+      DICT = d;
+      d.onPartial(({ text }) => { if (!dictOn) return; $('heard').textContent = (finalText + ' ' + text).trim() || 'Hãy nói câu của bạn…'; $('heard').style.color = 'var(--ink)'; });
+      d.onFinal(({ text }) => { if (!dictOn) return; finalText = (finalText + text).replace(/^\s+/, ''); $('heard').textContent = finalText; $('heard').style.color = 'var(--ink)'; });
+      d.onState(({ state, reason }) => {
+        if (state !== 'idle' || !dictOn) return;
+        dictOn = false;
+        if (finalText.trim()) { $('text').value = finalText.trim(); TT.log('Nói xong: ' + finalText.trim()); show('s-input'); }
+        else if (reason === 'stopped' || reason === 'viewer_stopped') micError('Không nghe thấy gì. Bạn thử nói lại hoặc gõ câu vào ô phía trên.');
+        else micError(dictMsg(reason));
+      });
+    }).catch(() => {});
+  }
+
   $('mic').onclick = () => {
     $('micMsg').hidden = true;
-    if (!SR) { micError('Trình duyệt này chưa hỗ trợ nói. Bạn hãy gõ câu vào ô bên trái.'); return; }
+    if (DICT) {
+      finalText = ''; dictOn = true;
+      $('heard').textContent = 'Hãy nói câu của bạn…'; $('heard').style.color = 'var(--ink-2)';
+      const p = DICT.start({ language: 'vi' });   // gọi ngay trong cú bấm, trước mọi await
+      TT.log('Bấm micro để nói'); show('s-listen');
+      p.catch(e => { if (!dictOn) return; dictOn = false; if (e && e.code === 'stopped') { show('s-input'); return; } micError(dictMsg(e && e.code)); });
+      return;
+    }
+    if (!SR) { micError('Trình duyệt này chưa hỗ trợ nói. Bạn hãy gõ câu vào ô phía trên.'); return; }
     finalText = ''; $('heard').textContent = 'Hãy nói câu của bạn…';
     $('heard').style.color = 'var(--ink-2)';
     rec = new SR(); rec.lang = 'vi-VN'; rec.interimResults = true; rec.continuous = false;
@@ -178,17 +213,17 @@
     rec.onerror = e => {
       rec = null;
       micError(e.error === 'not-allowed' || e.error === 'service-not-allowed'
-        ? 'Chưa được cấp quyền micro. Bạn có thể gõ câu vào ô bên trái.'
-        : 'Không nghe rõ. Bạn thử nói lại hoặc gõ câu vào ô bên trái.');
+        ? 'Chưa được cấp quyền micro. Bạn có thể gõ câu vào ô phía trên.'
+        : 'Không nghe rõ. Bạn thử nói lại hoặc gõ câu vào ô phía trên.');
     };
     rec.onend = () => {
       if (!rec) return; rec = null;
       if (finalText.trim()) { $('text').value = finalText.trim(); show('s-input'); }
-      else micError('Không nghe thấy gì. Bạn thử nói lại hoặc gõ câu vào ô bên trái.');
+      else micError('Không nghe thấy gì. Bạn thử nói lại hoặc gõ câu vào ô phía trên.');
     };
     TT.log('Bấm micro để nói'); show('s-listen'); rec.start();
   };
-  $('stopListen').onclick = () => { if (rec) rec.stop(); else show('s-input'); };
+  $('stopListen').onclick = () => { if (DICT && dictOn) { DICT.stop(); return; } if (rec) rec.stop(); else show('s-input'); };
 
   /* ---- Hiểu câu (canned AI: luật đơn giản trên dữ liệu mẫu) ---- */
   function parseAmount(t) {
