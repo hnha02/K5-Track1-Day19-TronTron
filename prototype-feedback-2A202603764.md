@@ -38,8 +38,6 @@
 
 - Nhận xét chung của P1 sau khi thử cả 3 prototype (nguyên văn):
   > “tôi thấy nó hơi khó dùng, phải tốn thao tác sao chép hoặc gõ lại tin nhắn một cách thủ công nhiều, nhiều nút phải bấm và chọn, quá phiền và tốn thời gian”
-- … (bổ sung thao tác quan sát được: bấm gì đầu tiên, dừng ở đâu, số giây mỗi option — lấy từ ghi chú điều phối, phím **D**)
-
 ### 3.2 INTERPRETED (diễn giải của nhóm)
 
 - “Sao chép hoặc gõ lại tin nhắn” là thao tác chính của **Option A** (sao chép rồi dán) và **Option B** (gõ/nói lại ý định). P1 không muốn phải **tự chuyển thông tin** từ tin nhắn sang ví — giống pain đã thấy ở ngày 17 (tải ảnh QR từ Zalo sang app ngân hàng, 03:38–04:01) nên P1 ưu tiên option C hơn. 
