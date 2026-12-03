@@ -71,22 +71,22 @@ Chi tiết cơ chế và Human–AI Decision Table: [three-option-design-sheet.m
 ### Hoàng Minh Diệp · 2A202603764
 
 - **Option phụ trách:** Option A — Tự điền, AI tách khi được gọi (tự trị thấp)
-- **Đóng góp vào Human–AI Decision Table:** …
-- **Hỗ trợ đồng đội:** …
+- **Đóng góp vào Human–AI Decision Table:** Duyệt bản nháp Decision Table cùng nhóm; dựng Option A theo cột A của bảng (ai-support-log #3).
+- **Hỗ trợ đồng đội:** Tạo khung repo và template các tệp nộp bài (commit `bc4afae`); đưa đề bài vào repo (`363605a`, `5b45a98`); gộp code của nhóm (các commit merge).
 - **Phiên test chủ trì:** Tester P1 → [prototype-feedback-2A202603764.md](prototype-feedback-2A202603764.md)
 
 ### Phùng Thị Nhài · 2A202603725
 
 - **Option phụ trách:** Option B — Nói/gõ một câu, AI soạn lệnh (tự trị trung bình)
-- **Đóng góp vào Human–AI Decision Table:** …
-- **Hỗ trợ đồng đội:** …
+- **Đóng góp vào Human–AI Decision Table:** Soạn bản nháp Hypothesis, Comparison Contract, Distance Check và Decision Table cho cả 3 option để nhóm duyệt (commit `d032c0f`, ai-support-log #2).
+- **Hỗ trợ đồng đội:** Dựng màn hình bối cảnh chung, data fixture, màn xác nhận + PIN dùng chung cho cả 3 option (`7ee07f4`); tổng hợp 3 phiếu thành Group Feedback Synthesis và điền README mục 5 (`abfaef9`, `0e1cb8c`).
 - **Phiên test chủ trì:** Tester P2 → [prototype-feedback-2A202603725.md](prototype-feedback-2A202603725.md)
 
 ### Trần Thị Hà Anh · 2A202603887
 
 - **Option phụ trách:** Option C — AI phát hiện và soạn sẵn (tự trị cao)
-- **Đóng góp vào Human–AI Decision Table:** …
-- **Hỗ trợ đồng đội:** …
+- **Đóng góp vào Human–AI Decision Table:** Duyệt bản nháp Decision Table cùng nhóm; dựng Option C và cập nhật cơ chế đọc thông báo (commit `0a8a651`).
+- **Hỗ trợ đồng đội:** Đưa đề bài và bộ dữ liệu đầu vào ngày 17 vào repo (`dbffe13`, `33dd82f`); gộp 3 prototype A/B/C vào một link chung, dùng chung giao diện và dữ liệu mẫu (`5c132b0`); soạn kịch bản test Chặng 5 làm mẫu (`b417a3b`).
 - **Phiên test chủ trì:** Tester P3 → [prototype-feedback-2A202603887.md](prototype-feedback-2A202603887.md)
 
 ## 5. Dữ liệu kiểm thử & Bài học
@@ -132,6 +132,6 @@ Xem đầy đủ: [group-feedback-synthesis.md](group-feedback-synthesis.md).
 
 Chi tiết: [ai-support-log.md](ai-support-log.md).
 
-- **Công cụ đã dùng (ai dùng):** …
-- **AI hỗ trợ hiệu quả ở khâu:** …
-- **Điểm AI sai, nhóm đã tự sửa:** …
+- **Công cụ đã dùng (ai dùng):** Claude Code — Hoàng Minh Diệp (#1, #3, #5), Phùng Thị Nhài (#2, #4, #6, #7, #12); Claude — Trần Thị Hà Anh (#8–#11, theo commit).
+- **AI hỗ trợ hiệu quả ở khâu:** tạo khung repo; soạn bộ dữ liệu đầu vào ngày 19; soạn nháp chặng 1–3 để nhóm duyệt; dựng nhanh micro-prototype HTML/JS với canned AI output và gộp 3 prototype vào một link chung; định dạng phiếu ghi sang Markdown; tổng hợp 3 phiếu thành bảng đối chiếu.
+- **Điểm AI sai, nhóm đã tự sửa:** lỗi CSS làm dòng “Đang tách…” không ẩn ở Option A; nút 🎤 ở Option B tự điền câu dựng sẵn dù người dùng chưa nói (đổi sang nhận giọng nói thật); khung điện thoại che nút “Điền tay”; bản tổng hợp viết quá tay rằng ở C người dùng “không thực sự kiểm tra” (sửa thành “kiểm tra chỉ là nhìn qua”); bản nháp design sheet giả định ví đọc được tin nhắn Messenger, không khả thi (đổi sang quyền đọc thông báo Android); code prototype dùng `alert()` và micro trình duyệt không chạy được trong link chung (chuyển sang nhận giọng nói của nền tảng).
