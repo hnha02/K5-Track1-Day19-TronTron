@@ -86,20 +86,26 @@ Nếu P3 hỏi “Cái này hoạt động thế nào?”, hỏi lại: “Theo 
 
 - **Câu hỏi bối cảnh, P3 trả lời:** “Mình thường phải chuyển tiền cho shipper, thường shipper sẽ gửi stk, ngân hàng và số tiền cần trả qua tin nhắn sms hoặc zalo, sau đó tôi sẽ điền thông tin đó để chuyển tiền.”
 - **Option C:** P3 mở thông báo của Ví trước tiên; dừng ở cảnh báo trùng tên và đọc cảnh báo trùng tên Lê Văn Minh; không hiểu vì sao Ví biết Minh đòi tiền; không dùng Sửa / Nhắc tôi sau / Bỏ qua, không mở “Vì sao tôi thấy đề xuất này?”. Chuyển đúng người, đúng 85.000đ.
-- **Option A:** hành động đầu tiên là hỏi người điều phối; dừng ở nút “Tách thông tin” và ở bước chọn giữa 340k và 85k; đọc cảnh báo 2 số tiền; không dùng nút sửa nào. Chuyển đúng người, đúng 85.000đ.
+- **Option A:** hành động đầu tiên là hỏi người điều phối: P3 hỏi **sao chép tin nhắn ở đâu**; dừng ở nút “Tách thông tin” và ở bước chọn giữa 340k và 85k; đọc cảnh báo 2 số tiền; không dùng nút sửa nào. Chuyển đúng người, đúng 85.000đ.
 - **Option B:** hành động đầu tiên là bấm micro để nói; dừng ở câu hỏi “có 2 người tên Minh” và đọc câu hỏi đó; không dùng nút sửa nào. Chuyển đúng người, đúng 85.000đ.
-- Ở màn xác nhận, P3 **chỉ kiểm tên chủ tài khoản**, không kiểm 4 số cuối STK (người điều phối xác nhận sau phiên, không tách theo từng phương án).
+- Ở màn xác nhận, P3 **chỉ kiểm tên chủ tài khoản**, không kiểm 4 số cuối STK, vì **tin rằng tên là đủ** (người điều phối xác nhận sau phiên, không tách theo từng phương án).
 - P3 chọn **Option C**. Muốn tự làm bước kiểm tra thông tin và xác nhận thanh toán, giao AI bước trích xuất; lo AI trích sai khi tin nhắn có nhiều STK / số tiền (nguyên văn ở mục 2).
 - Thiết bị của P3: iPhone.
 
 ### 3.2 INTERPRETED (diễn giải của nhóm)
 
+- **JTBD của P3:** Khi shipper nhắn số tài khoản, ngân hàng và số tiền qua SMS hoặc Zalo, tôi muốn trả đúng số tiền vào đúng tài khoản mà không phải tự điền lại từng thông tin, để giao dịch xong nhanh và không chuyển nhầm. *(Rút từ câu trả lời bối cảnh và câu 1–3.)*
+- **Kỳ vọng của P3 với AI (Expectation):**
+  - AI tự trích xuất thông tin từ tin nhắn và điền sẵn, nhanh và chính xác (câu 1, 2).
+  - Bước kiểm tra thông tin và xác nhận thanh toán vẫn do P3 làm (câu 2).
+  - AI có thể sai khi tin nhắn có nhiều hơn một STK, ngân hàng, số tiền hoặc nội dung (câu 3).
+  - Ở C, P3 chưa có kỳ vọng rõ về nguồn dữ liệu: không hiểu vì sao Ví biết Minh đòi tiền.
 - Bối cảnh thật của P3 là **trả tiền cho shipper** qua STK gửi bằng SMS/Zalo, không phải trả bạn bè. Khớp Insight 2 ngày 17: pain nằm ở người nhận mới.
 - **Điểm dừng ở cả 3 phương án đều là chỗ có hai lựa chọn mơ hồ**: 2 người tên Minh (B, C) hoặc 2 số tiền (A). P3 đọc cảnh báo ở cả 3 chỗ và chọn đúng. Nỗi lo P3 nói ra ở câu 3 khớp với chỗ P3 thực sự dừng lại.
 - Ở C, P3 **không hiểu vì sao Ví biết** nhưng cũng không mở “Vì sao tôi thấy đề xuất này?”. Lời giải thích hiện đang nằm sau một đường link, chưa đủ để đặt kỳ vọng (trụ cột Expectation).
-- Ở A, P3 hỏi người điều phối ngay từ đầu: điểm bắt đầu của A (sao chép rồi dán, bấm Tách) chưa tự giải thích được.
+- Ở A, P3 hỏi **sao chép tin nhắn ở đâu** ngay từ đầu. Nút sao chép nằm ở màn tin nhắn, còn A mở thẳng vào form chuyển tiền và không có gì chỉ đường quay lại tin nhắn. Điểm bắt đầu của A chưa tự giải thích được.
 - P3 chọn mức tự trị cao (C) nhưng vẫn muốn giữ quyền kiểm tra và xác nhận: AI soạn, người duyệt.
-- Ở màn xác nhận, P3 dựa vào **tên** để biết đúng người. Tên có thể trùng (hai người cùng tên, như bẫy Minh), còn 4 số cuối STK là căn cứ chắc hơn nhưng P3 không nhìn tới. Màn xác nhận chung chưa làm nổi bật 4 số cuối đủ để người dùng kiểm.
+- Ở màn xác nhận, P3 tin rằng **tên là đủ** để biết đúng người nên bỏ qua 4 số cuối. Nhưng tên có thể trùng (như bẫy hai người tên Minh), và 4 số cuối mới là căn cứ chắc hơn. Màn xác nhận chung hiện không cho người dùng lý do để kiểm 4 số cuối.
 
 ### 3.3 DECIDED — Next Change đề xuất từ phiên này
 
@@ -107,7 +113,6 @@ Nếu P3 hỏi “Cái này hoạt động thế nào?”, hỏi lại: “Theo 
 
 ### 3.4 STILL UNPROVEN (chưa đủ dữ liệu sau một người)
 
-- P3 không kiểm 4 số cuối vì không thấy, hay vì tin rằng tên là đủ: phiên này không hỏi.
-- Ở A, P3 hỏi người điều phối điều gì: phiếu không ghi nội dung câu hỏi.
+- Khi hai người nhận **trùng cả tên chủ tài khoản**, P3 có còn tin rằng tên là đủ, hay sẽ chuyển sang kiểm 4 số cuối: buổi test không có tình huống này.
 - P3 dùng iPhone, còn C chỉ khả thi trên Android. Chưa biết P3 có chấp nhận cấp quyền đọc thông báo trên máy thật không.
 - Lựa chọn C của một người không đủ để nói người dùng muốn mức tự trị cao.
