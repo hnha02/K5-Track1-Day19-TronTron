@@ -8,9 +8,9 @@
 
 | Option | Cơ chế (1 dòng) | Người dựng | Link | Đã kiểm tra mở công khai |
 |---|---|---|---|---|
-| **A** | Dán tin nhắn → AI tách thành gợi ý cạnh từng ô → người dùng duyệt từng ô | Hoàng Minh Diệp | https://claude.ai/artifact/Xdi55yv5qyrdf6iTFgbbMW → chọn **A** · [prototype/option-a.html](prototype/option-a.html) | ☐ |
-| **B** | Nói/gõ một câu → AI soạn trọn lệnh nháp, hỏi lại khi trùng tên → người dùng sửa và xác nhận | Phùng Thị Nhài | https://claude.ai/artifact/Xdi55yv5qyrdf6iTFgbbMW → chọn **B** · [prototype/option-b.html](prototype/option-b.html) | ☐ |
-| **C** | Ví tự phát hiện tin nhắn đòi tiền → soạn sẵn lệnh, gửi đề xuất → người dùng duyệt | Trần Thị Hà Anh | https://claude.ai/artifact/Xdi55yv5qyrdf6iTFgbbMW → chọn **C** · [prototype/option-c.html](prototype/option-c.html) | ☐ |
+| **A** | Dán tin nhắn → AI tách thành gợi ý cạnh từng ô → người dùng duyệt từng ô | Hoàng Minh Diệp | https://claude.ai/artifact/Xdi55yv5qyrdf6iTFgbbMW → chọn **A** · [prototype/option-a.html](prototype/option-a.html) | ☑ |
+| **B** | Nói/gõ một câu → AI soạn trọn lệnh nháp, hỏi lại khi trùng tên → người dùng sửa và xác nhận | Phùng Thị Nhài | https://claude.ai/artifact/Xdi55yv5qyrdf6iTFgbbMW → chọn **B** · [prototype/option-b.html](prototype/option-b.html) | ☑ |
+| **C** | Ví tự phát hiện tin nhắn đòi tiền → soạn sẵn lệnh, gửi đề xuất → người dùng duyệt | Trần Thị Hà Anh | https://claude.ai/artifact/Xdi55yv5qyrdf6iTFgbbMW → chọn **C** · [prototype/option-c.html](prototype/option-c.html) | ☑ |
 
 **Thứ tự luân phiên khi test:**
 
@@ -20,7 +20,7 @@
 | 2 | P2 | B → C → A |
 | 3 | P3 | C → A → B |
 
-**Cách reset prototype về trạng thái ban đầu:** …
+**Cách reset prototype về trạng thái ban đầu:**
 
 - Trên mỗi phương án: bấm **↺ Làm lại / chọn phương án khác** (thanh trên cùng) hoặc **Về màn hình chọn phương án** ở màn hoàn tất.
 - Ghi chú điều phối + nhật ký thao tác: bấm phím **D** (nhớ trong tab đang mở). Kết quả các lượt chuyển (đúng/sai, số giây) hiện ở ghi chú của màn bắt đầu; bấm **Xoá kết quả · bắt đầu phiên mới** trước mỗi tester.

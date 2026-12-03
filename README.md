@@ -132,6 +132,6 @@ Xem đầy đủ: [group-feedback-synthesis.md](group-feedback-synthesis.md).
 
 Chi tiết: [ai-support-log.md](ai-support-log.md).
 
-- **Công cụ đã dùng (ai dùng):** Claude Code — Hoàng Minh Diệp (#1, #3, #5), Phùng Thị Nhài (#2, #4, #6, #7, #12); Claude — Trần Thị Hà Anh (#8–#11, theo commit).
+- **Công cụ đã dùng (ai dùng):** Claude Code — Hoàng Minh Diệp (#1, #3, #5), Phùng Thị Nhài (#2, #4, #6, #7, #12); Claude — Trần Thị Hà Anh (#8–#11).
 - **AI hỗ trợ hiệu quả ở khâu:** tạo khung repo; soạn bộ dữ liệu đầu vào ngày 19; soạn nháp chặng 1–3 để nhóm duyệt; dựng nhanh micro-prototype HTML/JS với canned AI output và gộp 3 prototype vào một link chung; định dạng phiếu ghi sang Markdown; tổng hợp 3 phiếu thành bảng đối chiếu.
 - **Điểm AI sai, nhóm đã tự sửa:** lỗi CSS làm dòng “Đang tách…” không ẩn ở Option A; nút 🎤 ở Option B tự điền câu dựng sẵn dù người dùng chưa nói (đổi sang nhận giọng nói thật); khung điện thoại che nút “Điền tay”; bản tổng hợp viết quá tay rằng ở C người dùng “không thực sự kiểm tra” (sửa thành “kiểm tra chỉ là nhìn qua”); bản nháp design sheet giả định ví đọc được tin nhắn Messenger, không khả thi (đổi sang quyền đọc thông báo Android); code prototype dùng `alert()` và micro trình duyệt không chạy được trong link chung (chuyển sang nhận giọng nói của nền tảng).

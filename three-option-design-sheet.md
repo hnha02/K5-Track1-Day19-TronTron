@@ -2,7 +2,7 @@
 
 > **Trạng thái: Đã chốt chặng 1–3** — bản nháp soạn với hỗ trợ của AI (xem [ai-support-log.md](ai-support-log.md)), cả nhóm đã duyệt.
 >
-> Hoặc link Figma/Doc chung (mở quyền *Anyone with the link can view*): …
+> Nhóm không dùng Figma. Prototype HTML: https://claude.ai/artifact/Xdi55yv5qyrdf6iTFgbbMW · mã nguồn trong [prototype/](prototype/).
 
 ## 0. Hypothesis Problem làm điểm tựa
 
